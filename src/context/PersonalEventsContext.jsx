@@ -18,6 +18,7 @@ import {
   loadCachedSyncedEvents,
   saveConfig,
   colorForIndex,
+  getEventLastDay,
   addLocalEvent as persistLocalEvent,
   removeLocalEvent as deleteLocalEvent,
   updateLocalEvent as patchLocalEvent,
@@ -73,21 +74,14 @@ function buildEventsByDay(events) {
       ev.start.getMonth(),
       ev.start.getDate(),
     );
-    let endDay = new Date(
-      ev.end.getFullYear(),
-      ev.end.getMonth(),
-      ev.end.getDate(),
-    );
-    // All-day ICS events use an exclusive end date.
-    if (ev.allDay && ev.end > ev.start && ev.end.getHours() === 0) {
-      endDay.setDate(endDay.getDate() - 1);
-    }
-    if (endDay < start) endDay = new Date(start);
+    const endDay = getEventLastDay(ev);
 
-    const spanDays = Math.min(366, Math.floor((endDay - start) / 86400000) + 1);
-    for (let i = 0; i < spanDays; i++) {
-      const day = new Date(start);
-      day.setDate(start.getDate() + i);
+    const day = new Date(start);
+    for (
+      let count = 0;
+      count < 366 && day <= endDay;
+      count++, day.setDate(day.getDate() + 1)
+    ) {
       const key = dayKey(day);
       if (!map.has(key)) map.set(key, []);
       map.get(key).push(ev);
@@ -343,7 +337,7 @@ export function PersonalEventsProvider({ children }) {
         999,
       );
       const opt = optimisticEvents.filter(
-        (ev) => ev.end >= dayStart && ev.start <= dayEnd,
+        (ev) => getEventLastDay(ev) >= dayStart && ev.start <= dayEnd,
       );
       return [...real, ...opt].sort(byAllDayThenStart).map((ev) => {
         const birthday = birthdayPersonInfo(ev);

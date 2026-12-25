@@ -11,15 +11,13 @@ import BaseButton from './base/BaseButton';
  */
 export default function CalendarBottomBar({ onToday }) {
   const { t } = useTranslation();
-
-  const spacerClass = 'h-[calc(6rem+var(--app-system-navigation-bottom,0px))]';
   const barBottomClass =
     'bottom-[calc(1.5rem+var(--app-system-navigation-bottom,0px))]';
 
   return (
     <>
       {/* Spacer so content isn't hidden behind the fixed bar */}
-      <div className={spacerClass} />
+      <div className="h-[calc(6rem+var(--app-system-navigation-bottom,0px))] shrink-0" />
       <div
         className={`fixed ${barBottomClass} left-0 right-0 md:left-16 lg:left-64 z-40 flex items-center justify-between px-4`}
       >

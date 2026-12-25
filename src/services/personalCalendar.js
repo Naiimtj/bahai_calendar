@@ -44,6 +44,52 @@ export function fromNativeEndDate(endMs, allDay) {
   return allDay ? endMs - ONE_DAY_MS : endMs;
 }
 
+function isLocalMidnight(date) {
+  return (
+    date.getHours() === 0 &&
+    date.getMinutes() === 0 &&
+    date.getSeconds() === 0 &&
+    date.getMilliseconds() === 0
+  );
+}
+
+/** Returns local midnight for the last occupied civil day of a normalized event. */
+export function getEventLastDay(event) {
+  const startRaw = event?.start;
+  const endRaw = event?.end;
+  const start =
+    startRaw instanceof Date
+      ? new Date(startRaw.getTime())
+      : new Date(startRaw);
+  const end =
+    endRaw instanceof Date ? new Date(endRaw.getTime()) : new Date(endRaw);
+
+  const startValid = !Number.isNaN(start.getTime());
+  const endValid = !Number.isNaN(end.getTime());
+
+  if (!startValid && !endValid) return new Date(NaN);
+  if (!startValid) return startOfDay(end);
+
+  const startDay = startOfDay(start);
+  if (!endValid || end.getTime() === start.getTime()) return startDay;
+
+  let lastDay = startOfDay(end);
+  const allDay = !!event?.allDay;
+
+  if (allDay) {
+    if (event?.sourceType === 'ics' && end > start) {
+      lastDay = new Date(lastDay);
+      lastDay.setDate(lastDay.getDate() - 1);
+    }
+  } else if (end > start && isLocalMidnight(end)) {
+    lastDay = new Date(lastDay);
+    lastDay.setDate(lastDay.getDate() - 1);
+  }
+
+  if (lastDay < startDay) return startDay;
+  return lastDay;
+}
+
 export function birthdayPersonName(event) {
   const info = birthdayPersonInfo(event);
   return info?.name ?? null;
@@ -720,6 +766,129 @@ function nativeLocationCoords(item) {
   if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
     return { latitude, longitude };
   }
+  return null;
+}
+
+const VIDEO_PROVIDER_RULES = [
+  {
+    id: 'zoom',
+    matchesHost: (hostname) =>
+      hostname === 'zoom.us' || hostname.endsWith('.zoom.us'),
+    matchesPath: (pathName) =>
+      /^\/(j|w|wc|s|my|join)\/[A-Za-z0-9]/.test(pathName),
+  },
+  {
+    id: 'googleMeet',
+    matchesHost: (hostname) => hostname === 'meet.google.com',
+    matchesPath: (pathName) =>
+      /^\/[a-z]{3}-[a-z]{4}-[a-z]{3}(?:\/|$)/i.test(pathName),
+  },
+  {
+    id: 'teams',
+    matchesHost: (hostname) =>
+      hostname === 'teams.microsoft.com' ||
+      hostname.endsWith('.teams.microsoft.com'),
+    matchesPath: (pathName) => /^\/l\/meetup-join\//i.test(pathName),
+  },
+  {
+    id: 'webex',
+    matchesHost: (hostname) =>
+      hostname === 'webex.com' ||
+      hostname.endsWith('.webex.com') ||
+      hostname === 'webexgov.com' ||
+      hostname.endsWith('.webexgov.com'),
+    matchesPath: (pathName) =>
+      /^\/(meet|join|m\.php|wbxmjs\/joinservice)/i.test(pathName),
+  },
+  {
+    id: 'faceTime',
+    matchesHost: (hostname) => hostname === 'facetime.apple.com',
+    matchesPath: (pathName) => /^\/join\//i.test(pathName),
+  },
+];
+
+function normalizeHttpUrl(rawValue) {
+  if (typeof rawValue !== 'string') return null;
+  const trimmed = rawValue.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    if (!parsed.hostname || parsed.username || parsed.password) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function trimTerminalPunctuation(value) {
+  return value.replace(/[),.;!?]+$/g, '');
+}
+
+function detectVideoCallUrl(rawValue) {
+  const parsed = normalizeHttpUrl(rawValue);
+  if (!parsed) return null;
+
+  const hostname = parsed.hostname.toLowerCase();
+  const pathName = parsed.pathname || '/';
+
+  const matchedRule = VIDEO_PROVIDER_RULES.find(
+    (rule) => rule.matchesHost(hostname) && rule.matchesPath(pathName),
+  );
+  if (!matchedRule) return null;
+  return { url: parsed.toString(), provider: matchedRule.id };
+}
+
+function detectVideoCallFromText(rawValue) {
+  if (typeof rawValue !== 'string') return null;
+  const directMatch = detectVideoCallUrl(rawValue);
+  if (directMatch) return directMatch;
+
+  const links = rawValue.match(/https?:\/\/[^\s<>"']+/gi) || [];
+  for (const link of links) {
+    const cleanedLink = trimTerminalPunctuation(link);
+    const match = detectVideoCallUrl(cleanedLink);
+    if (match) return match;
+  }
+  return null;
+}
+
+function firstString(...values) {
+  for (const value of values) {
+    if (typeof value === 'string' && value.trim()) return value;
+  }
+  return '';
+}
+
+function eventLocationString(item) {
+  if (!item) return '';
+  return firstString(
+    item.location,
+    item.eventLocation,
+    item.structuredLocation?.title,
+    item.venue,
+  );
+}
+
+export function getEventVideoCall(event) {
+  if (!event || typeof event !== 'object') return null;
+  const raw = event.raw && typeof event.raw === 'object' ? event.raw : null;
+
+  const locationMatch = detectVideoCallFromText(eventLocationString(event));
+  if (locationMatch) return locationMatch;
+  const rawLocationMatch = detectVideoCallFromText(eventLocationString(raw));
+  if (rawLocationMatch) return rawLocationMatch;
+
+  const urlMatch = detectVideoCallUrl(firstString(event.url, raw?.url));
+  if (urlMatch) return urlMatch;
+
+  const notesMatch = detectVideoCallFromText(
+    firstString(event.notes, event.description, raw?.notes, raw?.description),
+  );
+  if (notesMatch) return notesMatch;
+
   return null;
 }
 

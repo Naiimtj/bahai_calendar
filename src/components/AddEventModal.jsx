@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { useTranslation } from 'react-i18next';
 import {
   BaseCalendarPicker,
+  BaseAnchor,
   BaseIcon,
   BaseMenu,
   BaseModal,
@@ -19,12 +20,17 @@ import {
   supportsNativeReminders,
 } from '../services/calendarSync';
 import { usePersonalEvents } from '../context/PersonalEventsContext';
-import { colorForIndex, getReminderLists } from '../services/personalCalendar';
+import {
+  colorForIndex,
+  getEventVideoCall,
+  getReminderLists,
+} from '../services/personalCalendar';
 import {
   buildEventCalendars,
   resolveDefaultCalendarId,
   toCalendarMenuOptions,
 } from '../lib/eventCalendars';
+import { readLatestFieldValue } from './addEventModalUtils';
 import { searchEventLocations } from '../services/geocodingApi';
 import { useSettings } from '../context/SettingsContext';
 import { hour12Option } from '../utils/timeFormat';
@@ -46,6 +52,25 @@ function fromInputs(dateStr, timeStr) {
     `${dateStr || toDateInput(new Date())}T${timeStr || '00:00'}:00`,
   );
   return Number.isNaN(d.getTime()) ? new Date() : d;
+}
+
+function normalizeInitialStart(initialDate, initialDateMode) {
+  const fallback = new Date();
+  fallback.setMinutes(0, 0, 0);
+  fallback.setHours(fallback.getHours() + 1);
+
+  if (!initialDate) return fallback;
+  const parsed = new Date(initialDate);
+  if (Number.isNaN(parsed.getTime())) return fallback;
+
+  if (initialDateMode === 'datetime') {
+    parsed.setSeconds(0, 0);
+    return parsed;
+  }
+
+  parsed.setMinutes(0, 0, 0);
+  parsed.setHours(parsed.getHours() + 1);
+  return parsed;
 }
 
 function formatDateDisplay(dateStr, locale) {
@@ -96,6 +121,10 @@ function eventLocationValue(event) {
     return event.venue;
   }
   return '';
+}
+
+function hasHttpUrl(value) {
+  return /https?:\/\//i.test(value);
 }
 
 const DURATIONS = [15, 30, 60, 90, 120];
@@ -205,6 +234,8 @@ export default function AddEventModal({
   visible,
   onClose,
   initialDate,
+  initialDateMode = 'date',
+  initialAllDay = false,
   onSaved,
   editEvent,
 }) {
@@ -226,11 +257,8 @@ export default function AddEventModal({
   } = usePersonalEvents();
 
   const baseStart = useMemo(() => {
-    const d = initialDate ? new Date(initialDate) : new Date();
-    d.setMinutes(0, 0, 0);
-    d.setHours(d.getHours() + 1);
-    return d;
-  }, [initialDate]);
+    return normalizeInitialStart(initialDate, initialDateMode);
+  }, [initialDate, initialDateMode]);
 
   const baseEnd = useMemo(() => {
     const d = new Date(baseStart);
@@ -245,6 +273,7 @@ export default function AddEventModal({
   const [locationQuery, setLocationQuery] = useState('');
   const [locationSuggestions, setLocationSuggestions] = useState([]);
   const locationInputRef = useRef(null);
+  const notesInputRef = useRef(null);
   const [notes, setNotes] = useState('');
   const [url, setUrl] = useState('');
   const [allDay, setAllDay] = useState(false);
@@ -285,7 +314,7 @@ export default function AddEventModal({
 
   useEffect(() => {
     const query = locationQuery.trim();
-    if (query.length < 2) {
+    if (query.length < 2 || hasHttpUrl(query)) {
       setLocationSuggestions([]);
       return undefined;
     }
@@ -351,7 +380,7 @@ export default function AddEventModal({
       setLocationCoords(null);
       setNotes('');
       setUrl('');
-      setAllDay(false);
+      setAllDay(initialAllDay);
       setHasDueDate(true);
       setStartDate(toDateInput(baseStart));
       setStartTime(toTimeInput(baseStart));
@@ -375,7 +404,7 @@ export default function AddEventModal({
     setLocationQuery('');
     setLocationSuggestions([]);
     setError('');
-  }, [visible, baseStart, baseEnd, editEvent]);
+  }, [visible, baseStart, baseEnd, editEvent, initialAllDay]);
 
   useEffect(() => {
     if (!visible) return;
@@ -629,7 +658,23 @@ export default function AddEventModal({
           t,
         );
 
-  const saveEvent = async () => {
+  const videoCall = useMemo(
+    () =>
+      getEventVideoCall({
+        location,
+        url,
+        notes,
+      }),
+    [location, notes, url],
+  );
+
+  const videoCallProviderLabel = videoCall
+    ? t(`calendar.videoCallProviders.${videoCall.provider}`, {
+        defaultValue: t('calendar.videoCall'),
+      })
+    : '';
+
+  const saveEvent = async (latestNotes) => {
     const start = combine(startDate, startTime, allDay);
     const end = combine(endDate, endTime, allDay);
     if (!start || !end || end < start) {
@@ -643,7 +688,7 @@ export default function AddEventModal({
         title: title.trim(),
         location,
         locationCoords,
-        notes,
+        notes: latestNotes,
         url: url.trim(),
         allDay,
         start,
@@ -701,14 +746,14 @@ export default function AddEventModal({
     }
   };
 
-  const saveReminder = async () => {
+  const saveReminder = async (latestNotes) => {
     const dueStart = hasDueDate ? combine(startDate, startTime, allDay) : null;
     setSaving(true);
     setError('');
     try {
       const reminderData = {
         title: title.trim(),
-        notes,
+        notes: latestNotes,
         url: url.trim(),
         allDay,
         priority,
@@ -767,6 +812,8 @@ export default function AddEventModal({
   };
 
   const handleSave = async () => {
+    const latestNotes = readLatestFieldValue(notesInputRef.current, notes);
+
     if (!title.trim()) {
       setError(t('addEvent.titleRequired'));
       return;
@@ -776,9 +823,9 @@ export default function AddEventModal({
       return;
     }
     if (mode === 'event') {
-      await saveEvent();
+      await saveEvent(latestNotes);
     } else {
-      await saveReminder();
+      await saveReminder(latestNotes);
     }
   };
 
@@ -1153,39 +1200,65 @@ export default function AddEventModal({
             <section>
               <h2 className={sectionTitleClass}>{t('calendar.location')}</h2>
               <div className="relative">
-                <div
-                  className={`${cardClass} flex min-h-[3.25rem] items-center gap-4 px-4`}
-                >
-                  <BaseIcon
-                    icon="navigation"
-                    size="large"
-                    strokeWidth={1.75}
-                    className={rowIconClass}
-                  />
-                  <input
-                    ref={locationInputRef}
-                    type="text"
-                    value={location.replace(/\s*\n\s*/g, ', ')}
-                    onChange={(e) => {
-                      setLocation(e.target.value);
-                      setLocationCoords(null);
-                      setLocationQuery(e.target.value);
-                    }}
-                    placeholder={t('addEvent.location')}
-                    aria-label={t('addEvent.location')}
-                    autoComplete="off"
-                    enterKeyHint="search"
-                    className={fieldClass}
-                  />
-                  {location && (
+                <div className={cardClass}>
+                  <div className="flex min-h-[3.25rem] items-center gap-4 px-4">
                     <BaseIcon
-                      icon="close"
-                      size="small"
-                      onClick={handleClearLocation}
-                      aria-label={t('addEvent.clearLocation')}
-                      className="box-content rounded-full bg-gray-400 p-0.5 fill-white dark:bg-gray-500 dark:fill-gray-800"
-                      wrapperClassName="-me-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+                      icon="navigation"
+                      size="large"
+                      strokeWidth={1.75}
+                      className={rowIconClass}
                     />
+                    <input
+                      ref={locationInputRef}
+                      type="text"
+                      value={location.replace(/\s*\n\s*/g, ', ')}
+                      onChange={(e) => {
+                        setLocation(e.target.value);
+                        setLocationCoords(null);
+                        setLocationQuery(e.target.value);
+                      }}
+                      placeholder={t('addEvent.location')}
+                      aria-label={t('addEvent.location')}
+                      autoComplete="off"
+                      enterKeyHint="search"
+                      className={fieldClass}
+                    />
+                    {location && (
+                      <BaseIcon
+                        icon="close"
+                        size="small"
+                        onClick={handleClearLocation}
+                        aria-label={t('addEvent.clearLocation')}
+                        className="box-content rounded-full bg-gray-400 p-0.5 fill-white dark:bg-gray-500 dark:fill-gray-800"
+                        wrapperClassName="-me-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark"
+                      />
+                    )}
+                  </div>
+
+                  {videoCall && (
+                    <div className={rowClass}>
+                      <BaseIcon
+                        icon="link"
+                        size="large"
+                        strokeWidth={1.75}
+                        className={rowIconClass}
+                      />
+                      <div className={rowInnerClass}>
+                        <span className={labelClass}>
+                          {t('calendar.videoCall')}
+                        </span>
+                        <span className="flex min-w-0 flex-col items-end gap-0.5 text-[17px] text-gray-500 dark:text-gray-400">
+                          <span className="max-w-full truncate">
+                            {videoCallProviderLabel}
+                          </span>
+                          <BaseAnchor
+                            href={videoCall.url}
+                            label={t('calendar.joinVideoCall')}
+                            className="relative z-10 text-[15px]"
+                          />
+                        </span>
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -1384,14 +1457,15 @@ export default function AddEventModal({
                 />
                 <div className="flex min-h-[3.25rem] min-w-0 flex-1 items-start justify-between gap-3 border-b border-gray-200 py-3 dark:border-gray-700 group-last:border-b-0">
                   <div className="grid min-w-0 flex-1 grid-cols-1">
-                    {/* Hidden copy sizes the textarea: grows with the text, up to 3 lines. */}
+                    {/* Hidden copy lets the textarea grow with all note content. */}
                     <span
                       aria-hidden="true"
-                      className="invisible col-start-1 row-start-1 max-h-[4.5rem] overflow-hidden whitespace-pre-wrap break-words text-[17px] leading-6"
+                      className="invisible col-start-1 row-start-1 whitespace-pre-wrap break-words text-[17px] leading-6"
                     >
                       {`${notes} `}
                     </span>
                     <textarea
+                      ref={notesInputRef}
                       rows={1}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}

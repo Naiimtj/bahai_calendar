@@ -2,7 +2,7 @@
 description: 'Quick access to information about available skills'
 name: 'skills'
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.6 Luna", "GPT-5.3-Codex"]
+model: ['GPT-5.6 Luna', 'MAI Code 2']
 ---
 
 # /skills - Skills Information Access

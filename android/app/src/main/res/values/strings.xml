@@ -6,9 +6,17 @@
     <string name="custom_url_scheme">com.bahaicalendar.app</string>
     <string name="widget_badi_date">Badíʿ date</string>
     <string name="widget_gregorian_date">Gregorian date</string>
+    <string name="widget_mixed_date">Mixed date</string>
     <string name="widget_badi_month">Badíʿ month</string>
     <string name="widget_gregorian_month">Gregorian month</string>
-    <string name="widget_four_weeks">Four weeks</string>
+    <string name="widget_mixed_month">Mixed month</string>
+    <string name="widget_gregorian_four_weeks">Gregorian four weeks</string>
+    <string name="widget_badi_four_weeks">Badíʿ four weeks</string>
+    <string name="widget_four_weeks">Mixed four weeks</string>
     <string name="widget_full_gregorian_month">Full Gregorian month</string>
     <string name="widget_full_badi_month">Full Badíʿ month</string>
+    <string name="widget_full_mixed_month">Full mixed month</string>
+    <string name="widget_date_description">Today\'s date with events and reminders.</string>
+    <string name="widget_month_description">Compact calendar with Holy Days and Feasts.</string>
+    <string name="widget_calendar_description">Large calendar with events, reminders, Holy Days and Feasts.</string>
 </resources>

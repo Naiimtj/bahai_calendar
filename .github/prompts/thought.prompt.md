@@ -3,7 +3,7 @@ description: 'Record a thought related to the current project'
 tools: [read, edit]
 name: 'thought'
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.6 Luna", "GPT-5.3-Codex"]
+model: ['GPT-5.6 Luna', 'MAI Code 2']
 ---
 
 # /thought - Quick Thought Capture

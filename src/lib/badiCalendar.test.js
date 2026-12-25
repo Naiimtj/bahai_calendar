@@ -262,4 +262,9 @@ describe('sunsetTimestamp', () => {
       );
     }
   });
+
+  it('returns null when the sun does not set or rise', () => {
+    expect(sunsetTimestamp(2026, 6, 21, 90, 0)).toBeNull();
+    expect(sunsetTimestamp(2026, 6, 21, -90, 0)).toBeNull();
+  });
 });

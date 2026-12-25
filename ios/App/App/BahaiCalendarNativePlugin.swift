@@ -43,6 +43,56 @@ public class BahaiCalendarNativePlugin: CAPPlugin, CAPBridgedPlugin {
     private let store = EKEventStore()
     private static let widgetSnapshotMaxBytes = 1_000_000
 
+    private static func isNumber(_ value: Any?) -> Bool {
+        guard let number = value as? NSNumber,
+              CFGetTypeID(number) != CFBooleanGetTypeID()
+        else { return false }
+        return number.doubleValue.isFinite
+    }
+
+    private static func isInteger(_ value: Any?) -> Bool {
+        guard isNumber(value), let number = value as? NSNumber else { return false }
+        return number.doubleValue.rounded() == number.doubleValue
+    }
+
+    private static func isValidWidgetSnapshot(_ object: [String: Any]) -> Bool {
+        guard
+            let version = object["version"] as? NSNumber,
+            version.doubleValue == Double(WidgetStore.snapshotVersion),
+            object["lang"] is String,
+            object["rtl"] is Bool,
+            isInteger(object["firstWeekday"]),
+            let weekdayInitials = object["weekdayInitials"] as? [String],
+            weekdayInitials.isEmpty || weekdayInitials.count == 7,
+            let badiWeekdays = object["badiWeekdays"] as? [String],
+            badiWeekdays.count == 7,
+            let months = object["months"] as? [[String: Any]],
+            months.count == 20,
+            months.allSatisfy({ $0["name"] is String && $0["meaning"] is String }),
+            let days = object["days"] as? [[String: Any]]
+        else { return false }
+
+        return days.allSatisfy { day in
+            guard
+                !((day["date"] as? String)?.isEmpty ?? true),
+                isInteger(day["year"]),
+                isInteger(day["month"]),
+                isInteger(day["day"]),
+                let events = day["events"] as? [[String: Any]]
+            else { return false }
+            if day["sunset"] != nil && !isNumber(day["sunset"]) { return false }
+            if day["more"] != nil && !isInteger(day["more"]) { return false }
+            return events.allSatisfy { event in
+                guard event["title"] is String, event["kind"] is String else { return false }
+                if event["color"] != nil && !(event["color"] is String) { return false }
+                if event["spanId"] != nil && !(event["spanId"] is String) { return false }
+                if event["lane"] != nil && !isInteger(event["lane"]) { return false }
+                return ["allDay", "isReminder", "isCompleted", "continuesFromPreviousDay", "continuesIntoNextDay"]
+                    .allSatisfy { event[$0] == nil || event[$0] is Bool }
+            }
+        }
+    }
+
     override public func load() {
         NotificationCenter.default.addObserver(
             self,
@@ -67,6 +117,14 @@ public class BahaiCalendarNativePlugin: CAPPlugin, CAPBridgedPlugin {
         let data = Data(snapshot.utf8)
         guard data.count <= Self.widgetSnapshotMaxBytes else {
             call.reject("Widget snapshot too large")
+            return
+        }
+        guard
+            let value = try? JSONSerialization.jsonObject(with: data),
+            let object = value as? [String: Any],
+            Self.isValidWidgetSnapshot(object)
+        else {
+            call.reject("Invalid widget snapshot")
             return
         }
         guard let url = WidgetStore.snapshotURL else {

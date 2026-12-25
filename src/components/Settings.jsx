@@ -5,20 +5,13 @@ import { usePersonalEvents } from '../context/PersonalEventsContext';
 import {
   isNativePlatform,
   requestDeviceCalendarAccess,
-  getDeviceCalendars,
-  getReminderLists,
-  SOURCE_COLORS,
   colorForIndex,
 } from '../services/personalCalendar';
-import {
-  getAvailableCalendars,
-  supportsNativeReminders,
-} from '../services/calendarSync';
+import { supportsNativeReminders } from '../services/calendarSync';
 import BaseSelectInput from './base/BaseSelectInput';
-import { BaseIcon, BaseMenu, BaseSegmentedControl } from './base';
+import { BaseIcon, BaseSegmentedControl } from './base';
 import BaseButton from './base/BaseButton';
 import BaseModal from './base/BaseModal';
-import BaseSpinner from './base/BaseSpinner';
 import BaseTextInput from './base/BaseTextInput';
 import BaseToggleSwitch from './base/BaseToggleSwitch';
 import About from './About';
@@ -27,226 +20,52 @@ import { useFastingAlarms } from '../hooks/useFastingAlarms';
 import { useFastingSunTimes } from '../hooks/useFastingSunTimes';
 import { shouldPreviewNativeSettings } from '../utils/devPreview';
 import LocationPicker from './LocationPicker';
+import ColorPicker from './ColorPicker';
 import {
-  buildEventCalendars,
-  resolveDefaultCalendarId,
-  toCalendarMenuOptions,
-} from '../lib/eventCalendars';
+  DefaultCalendarSelect,
+  DeviceCalendarList,
+  RemindersListSection,
+} from './DeviceCalendarSettings';
 
-const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-
-function ColorPicker({ value, onChange }) {
-  const [open, setOpen] = useState(false);
-  const [hex, setHex] = useState(value || '#3b82f6');
-
-  const handleHexInput = (raw) => {
-    const next = raw.startsWith('#') ? raw : `#${raw}`;
-    setHex(next);
-    if (HEX_RE.test(next)) onChange(next);
-  };
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        {SOURCE_COLORS.map((hexColor) => (
-          <BaseIcon
-            key={hexColor}
-            icon="circle"
-            size="sm"
-            color={hexColor}
-            onClick={() => onChange(hexColor)}
-            wrapperClassName={`rounded-full ${
-              value?.toLowerCase() === hexColor.toLowerCase()
-                ? 'ring-2 ring-offset-1 ring-primary dark:ring-offset-gray-800'
-                : ''
-            }`}
-          />
-        ))}
-        {(() => {
-          const isCustom =
-            value &&
-            !SOURCE_COLORS.some((c) => c.toLowerCase() === value.toLowerCase());
-          return (
-            <span
-              role="button"
-              tabIndex={0}
-              className={`relative inline-flex items-center justify-center rounded-full cursor-pointer ${
-                isCustom
-                  ? 'ring-2 ring-offset-1 ring-primary dark:ring-offset-gray-800'
-                  : ''
-              }`}
-              style={isCustom ? { backgroundColor: value } : undefined}
-              onClick={() => setOpen((o) => !o)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') setOpen((o) => !o);
-              }}
-            >
-              <BaseIcon
-                icon="plus"
-                size="sm"
-                className={
-                  isCustom
-                    ? 'fill-white [filter:drop-shadow(0_0_1px_rgba(0,0,0,0.5))]'
-                    : 'fill-gray-500 hover:fill-gray-800 dark:hover:fill-gray-200'
-                }
-              />
-            </span>
-          );
-        })()}
-      </div>
-
-      {open && (
-        <div className="flex items-center gap-2">
-          <input
-            type="color"
-            value={HEX_RE.test(hex) ? hex : '#3b82f6'}
-            onChange={(e) => handleHexInput(e.target.value)}
-            className="h-8 w-8 cursor-pointer rounded border-none bg-transparent p-0"
-          />
-          <input
-            type="text"
-            value={hex}
-            onChange={(e) => handleHexInput(e.target.value)}
-            placeholder="#RRGGBB"
-            maxLength={7}
-            className="w-28 rounded-lg px-2 py-1 text-sm bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 outline-none placeholder-gray-400 dark:placeholder-gray-500"
-          />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function DeviceCalendarList() {
+function CalendarSunTimesSection() {
   const { t } = useTranslation();
-  const { config, setDeviceCalendarPref } = usePersonalEvents();
-  const [calendars, setCalendars] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const prefs = config.deviceCalendars || {};
-
-  useEffect(() => {
-    let active = true;
-    getDeviceCalendars().then((list) => {
-      if (active) {
-        setCalendars(list);
-        setLoading(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-3">
-        <BaseSpinner />
-      </div>
-    );
-  }
-
-  if (calendars.length === 0) {
-    return (
-      <p className="text-xs px-1 py-2 text-gray-400 dark:text-gray-500">
-        {t('settings.noDeviceCalendars')}
-      </p>
-    );
-  }
+  const {
+    lang,
+    settings,
+    updateSetting,
+    location,
+    saveLocation,
+    clearLocation,
+  } = useSettings();
+  const showSunTimes = settings.showSunTimes !== false;
 
   return (
-    <div className="space-y-2 mb-3">
-      {calendars.map((cal) => (
-        <div
-          key={cal.id}
-          className="rounded-lg px-3 py-2 bg-gray-200 dark:bg-gray-800"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0 flex-1">
-              <BaseTextInput
-                value={prefs[cal.id]?.customName ?? ''}
-                placeholder={cal.title}
-                variant="plain"
-                hideDetails
-                updateOnBlur
-                onChange={(v) =>
-                  setDeviceCalendarPref(cal.id, {
-                    customName: v.trim() || undefined,
-                  })
-                }
-                className="!px-0 !py-0 !text-sm"
-              />
-              {cal.sourceName && (
-                <p className="truncate text-xs text-gray-400 dark:text-gray-500">
-                  {cal.sourceName}
-                </p>
-              )}
-            </div>
-            <BaseToggleSwitch
-              value={prefs[cal.id]?.enabled !== false}
-              onChange={(enabled) => setDeviceCalendarPref(cal.id, { enabled })}
-            />
-          </div>
-          {prefs[cal.id]?.enabled !== false && (
-            <div className="mt-2">
-              <ColorPicker
-                value={prefs[cal.id]?.color ?? cal.color ?? null}
-                onChange={(color) => setDeviceCalendarPref(cal.id, { color })}
-              />
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function DefaultCalendarSelect() {
-  const { t } = useTranslation();
-  const { settings, updateSetting } = useSettings();
-  const { config } = usePersonalEvents();
-  const [deviceCalendars, setDeviceCalendars] = useState([]);
-
-  useEffect(() => {
-    let active = true;
-    getAvailableCalendars().then((list) => {
-      if (active) setDeviceCalendars(list);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const calendars = buildEventCalendars(
-    deviceCalendars.filter(
-      (calendar) => config.deviceCalendars?.[calendar.id]?.enabled !== false,
-    ),
-    config,
-    t('addEvent.localCalendar'),
-  );
-
-  if (calendars.length < 2) return null;
-
-  return (
-    <div className="rounded-lg px-3 py-3 mb-3">
+    <div className="px-4 py-4 mb-4 border-b border-gray-200 dark:border-gray-800">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-gray-900 dark:text-gray-100">
-          {t('settings.defaultCalendar')}
-        </span>
-        <BaseMenu
-          label={t('settings.defaultCalendar')}
-          value={resolveDefaultCalendarId(
-            calendars,
-            settings.defaultCalendarId,
-            config,
-          )}
-          options={toCalendarMenuOptions(calendars)}
-          onChange={(id) => updateSetting('defaultCalendarId', id)}
-          className="!text-sm"
+        <label className="text-sm font-medium text-gray-900 dark:text-gray-100">
+          {t('settings.showSunTimes')}
+        </label>
+        <BaseToggleSwitch
+          value={showSunTimes}
+          onChange={(value) => updateSetting('showSunTimes', value)}
+          aria-label={t('settings.showSunTimes')}
         />
       </div>
-      <p className="text-xs mt-1 text-gray-400 dark:text-gray-500">
-        {t('settings.defaultCalendarHint')}
-      </p>
+      <div className="mt-4">
+        <label className="text-xs font-semibold tracking-wider block mb-2 text-gray-400 dark:text-gray-500">
+          {t('settings.locationLabel')}
+        </label>
+        <LocationPicker
+          location={location}
+          language={lang}
+          onLocationChange={saveLocation}
+          onClear={clearLocation}
+          className="w-full"
+        />
+        <p className="text-xs mt-2 text-gray-400 dark:text-gray-500">
+          {t('settings.locationHint')}
+        </p>
+      </div>
     </div>
   );
 }
@@ -434,59 +253,6 @@ function CalendarSourcesSection() {
   );
 }
 
-function RemindersListItems({ lists, loading }) {
-  const { t } = useTranslation();
-  const { config, setDeviceCalendarPref } = usePersonalEvents();
-  const prefs = config.deviceCalendars || {};
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-3">
-        <BaseSpinner />
-      </div>
-    );
-  }
-
-  if (lists.length === 0) {
-    return (
-      <p className="text-xs px-1 py-2 text-gray-400 dark:text-gray-500">
-        {t('settings.noReminderLists')}
-      </p>
-    );
-  }
-
-  return (
-    <div className="space-y-2">
-      {lists.map((list) => (
-        <div
-          key={list.id}
-          className="rounded-lg px-3 py-2 bg-gray-200 dark:bg-gray-800"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="min-w-0 flex-1 truncate text-sm text-gray-900 dark:text-gray-100">
-              {list.title}
-            </span>
-            <BaseToggleSwitch
-              value={prefs[list.id]?.enabled !== false}
-              onChange={(listEnabled) =>
-                setDeviceCalendarPref(list.id, { enabled: listEnabled })
-              }
-            />
-          </div>
-          {prefs[list.id]?.enabled !== false && (
-            <div className="mt-2">
-              <ColorPicker
-                value={prefs[list.id]?.color ?? list.color ?? null}
-                onChange={(color) => setDeviceCalendarPref(list.id, { color })}
-              />
-            </div>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** Shortcut to the same Fasting-alarms editor shown on the Fasting page, so
  * sunrise/sunset alerts can be reviewed from either screen. */
 function FastingAlarmsSection() {
@@ -553,87 +319,11 @@ function FastingAlarmsSection() {
   );
 }
 
-function DefaultReminderListSelect({ lists }) {
-  const { t } = useTranslation();
-  const { settings, updateSetting } = useSettings();
-  const { config } = usePersonalEvents();
-  const prefs = config.deviceCalendars || {};
-  const shownLists = lists.filter((list) => prefs[list.id]?.enabled !== false);
-
-  if (shownLists.length < 2) return null;
-
-  return (
-    <div className="mt-3 rounded-lg px-3 py-3">
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm text-gray-900 dark:text-gray-100">
-          {t('settings.defaultReminderList')}
-        </span>
-        <BaseMenu
-          label={t('settings.defaultReminderList')}
-          value={resolveDefaultCalendarId(
-            lists,
-            settings.defaultReminderListId,
-            config,
-          )}
-          options={shownLists.map((list) => ({
-            value: list.id,
-            label: list.title,
-            color: prefs[list.id]?.color ?? list.color,
-          }))}
-          onChange={(id) => updateSetting('defaultReminderListId', id)}
-          className="!text-sm"
-        />
-      </div>
-      <p className="text-xs mt-1 text-gray-400 dark:text-gray-500">
-        {t('settings.defaultReminderListHint')}
-      </p>
-    </div>
-  );
-}
-
-function RemindersListSection() {
-  const { t } = useTranslation();
-  const { config } = usePersonalEvents();
-  const [lists, setLists] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const enabled = supportsNativeReminders() && config.deviceCalendarEnabled;
-
-  useEffect(() => {
-    if (!enabled) return undefined;
-    let active = true;
-    setLoading(true);
-    getReminderLists().then((result) => {
-      if (active) {
-        setLists(result);
-        setLoading(false);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [enabled]);
-
-  if (!enabled) return null;
-
-  return (
-    <div className="px-4 pt-6 pb-3">
-      <label className="text-xs font-semibold tracking-wider block mb-2 text-gray-400 dark:text-gray-500 uppercase">
-        {t('settings.reminders')}
-      </label>
-      {!loading && <DefaultReminderListSelect lists={lists} />}
-
-      <RemindersListItems lists={lists} loading={loading} />
-      <p className="text-xs mt-2 text-gray-400 dark:text-gray-500">
-        {t('settings.remindersHint')}
-      </p>
-    </div>
-  );
-}
-
 export default function Settings() {
   const { settings, updateSetting } = useSettings();
   const { t } = useTranslation();
   const remindersSupported = supportsNativeReminders();
+  const weeklyViewLabelId = 'settings-show-weekly-view-label';
 
   const [showAboutModal, setShowAboutModal] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
@@ -846,6 +536,27 @@ export default function Settings() {
                   ]}
                 />
               </div>
+              <div className="px-4 pt-4 pb-3">
+                <label
+                  id={weeklyViewLabelId}
+                  className="text-xs font-semibold tracking-wider block mb-2 text-gray-400 dark:text-gray-500 uppercase"
+                >
+                  {t('settings.showWeeklyView')}
+                </label>
+                <div role="group" aria-labelledby={weeklyViewLabelId}>
+                  <BaseSegmentedControl
+                    variant="rounded"
+                    value={settings.showWeeklyView !== false ? 'on' : 'off'}
+                    onChange={(v) =>
+                      updateSetting('showWeeklyView', v === 'on')
+                    }
+                    options={[
+                      { value: 'on', label: t('settings.show') },
+                      { value: 'off', label: t('settings.hide') },
+                    ]}
+                  />
+                </div>
+              </div>
               {/* Calendar view */}
               <div className="px-4 pt-4 pb-3">
                 <label className="text-xs font-semibold tracking-wider block mb-2 text-gray-400 dark:text-gray-500">
@@ -923,6 +634,7 @@ export default function Settings() {
 
         {activeTab === 'calendar' && (
           <>
+            <CalendarSunTimesSection />
             <CalendarSourcesSection />
           </>
         )}

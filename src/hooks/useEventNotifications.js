@@ -14,6 +14,7 @@ import {
   personalEventNotificationId,
   bahaiEventNotificationId,
 } from '../services/eventNotifications';
+import { hour12Option } from '../utils/timeFormat';
 
 const WINDOW_DAYS = 90;
 const PERSONAL_STORE_KEY = 'bahai-personal-event-notifications';
@@ -63,6 +64,37 @@ function idsToCancel(store, nextStore, seenKeys) {
     }
   }
   return cancelled;
+}
+
+function formatNotificationDateTime(date, lang, timeFormat, allDay) {
+  if (!date) return '';
+  const options = allDay
+    ? { day: 'numeric', month: 'short', year: 'numeric' }
+    : {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      };
+  if (!allDay) {
+    const hour12 = hour12Option(timeFormat);
+    if (hour12 !== undefined) options.hour12 = hour12;
+  }
+  return new Intl.DateTimeFormat(lang, options).format(date);
+}
+
+function prependUniqueLine(line, body) {
+  const text = (body || '').trim();
+  const lineText = (line || '').trim();
+  if (!lineText) return text;
+  if (!text) return lineText;
+  const lines = text
+    .split('\n')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (lines.includes(lineText)) return text;
+  return `${lineText}\n${text}`;
 }
 
 /**
@@ -119,7 +151,13 @@ export function useEventNotifications() {
         if (atMs <= now || atMs > horizon) continue;
         seen.add(ev.id);
         const title = ev.title || '';
-        const body = ev.location || '';
+        const dateTimeLine = formatNotificationDateTime(
+          at,
+          lang,
+          settings.timeFormat,
+          !!ev.allDay,
+        );
+        const body = prependUniqueLine(dateTimeLine, ev.location || '');
         const signature = `${title}|${body}|${atMs}`;
         const existing = store[ev.id];
         if (existing && existing.signature === signature) {
@@ -146,7 +184,7 @@ export function useEventNotifications() {
     return () => {
       cancelled = true;
     };
-  }, [settings.notificationsEvents, upcomingEvents]);
+  }, [settings.notificationsEvents, settings.timeFormat, upcomingEvents, lang]);
 
   // Bahá'í calendar events
   useEffect(() => {

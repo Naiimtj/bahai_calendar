@@ -2,7 +2,7 @@
 description: 'Refresh the project overview skill with current project structure'
 name: 'refresh-overview'
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # /refresh-overview - Project Overview Refresh

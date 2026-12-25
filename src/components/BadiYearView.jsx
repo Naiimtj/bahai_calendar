@@ -69,7 +69,7 @@ function MiniMonth({
       className="!flex !flex-col items-start w-full text-left"
     >
       <h3
-        className={`text-sm font-bold mb-1 ${isCurrent ? 'text-primary-text' : ''}`}
+        className={`text-sm font-bold mb-1 ${isCurrent ? 'text-primary-text' : 'text-white'}`}
       >
         {getMonthName(monthNum, lang)}
       </h3>
@@ -113,9 +113,11 @@ export default function BadiYearView({
   } = useBadiYear();
   const today = effectiveToday;
   const todayBadi = gregorianToBadi(today);
+  const todayBadiMonth = todayBadi?.month;
   const containerRef = useRef(null);
   const focusRef = useRef(null);
   const sectionRefs = useRef(new Map());
+  const monthRefs = useRef(new Map());
   const [focusYear, setFocusYear] = useState(badiYear);
   const [years, setYears] = useState(() => buildYears(badiYear));
   const [scrollNudge, setScrollNudge] = useState(0);
@@ -126,8 +128,44 @@ export default function BadiYearView({
   }, [badiYear]);
 
   useLayoutEffect(() => {
+    if (loading || todayBadiMonth == null) return;
+
     focusRef.current?.scrollIntoView({ block: 'start' });
-  }, [focusYear, scrollNudge]);
+
+    const centerFocusedMonth = () => {
+      const container = containerRef.current;
+      const monthElement = monthRefs.current.get(
+        `${focusYear}-${todayBadiMonth}`,
+      );
+      if (!container || !monthElement) return false;
+
+      const containerRect = container.getBoundingClientRect();
+      const monthRect = monthElement.getBoundingClientRect();
+      const monthCenterY =
+        monthRect.top -
+        containerRect.top +
+        container.scrollTop +
+        monthRect.height / 2;
+      const nextScrollTop = Math.max(
+        0,
+        monthCenterY - container.clientHeight / 2,
+      );
+
+      container.scrollTo({ top: nextScrollTop });
+      return true;
+    };
+
+    let retryFrameId = null;
+    const frameId = requestAnimationFrame(() => {
+      if (centerFocusedMonth()) return;
+      retryFrameId = requestAnimationFrame(centerFocusedMonth);
+    });
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      if (retryFrameId) cancelAnimationFrame(retryFrameId);
+    };
+  }, [focusYear, scrollNudge, loading, todayBadiMonth]);
 
   useEffect(() => {
     years.forEach((displayYear) => loadYearsAround(displayYear + 1843));
@@ -214,19 +252,30 @@ export default function BadiYearView({
             </h2>
             <div className="grid grid-cols-3 gap-x-2 md:gap-x-4 gap-y-4 w-full items-start">
               {MONTH_ORDER.map((monthNum) => (
-                <MiniMonth
+                <div
                   key={monthNum}
-                  badiYear={displayYear}
-                  monthNum={monthNum}
-                  isCurrent={
-                    displayYear === todayBadi.year &&
-                    monthNum === todayBadi.month
-                  }
-                  today={today}
-                  lang={lang}
-                  onSelect={onSelectMonth}
-                  apiFns={apiFns}
-                />
+                  ref={(element) => {
+                    const mapKey = `${displayYear}-${monthNum}`;
+                    if (element) {
+                      monthRefs.current.set(mapKey, element);
+                    } else {
+                      monthRefs.current.delete(mapKey);
+                    }
+                  }}
+                >
+                  <MiniMonth
+                    badiYear={displayYear}
+                    monthNum={monthNum}
+                    isCurrent={
+                      displayYear === todayBadi.year &&
+                      monthNum === todayBadi.month
+                    }
+                    today={today}
+                    lang={lang}
+                    onSelect={onSelectMonth}
+                    apiFns={apiFns}
+                  />
+                </div>
               ))}
             </div>
           </section>

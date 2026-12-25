@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "RETOUR HAPTIQUE",
     "hapticFeedbackHint": "Ressentez une légère vibration en faisant défiler les sélecteurs à molette.",
     "calendarViewLabel": "VUE DU CALENDRIER",
-    "densityLabel": "DENSITÉ D'AFFICHAGE",
+    "densityLabel": "VISUALISATION MENSUEL",
     "gregorian": "Grégorien",
     "mixed": "Mixte",
     "locationLabel": "EMPLACEMENT PAR DÉFAUT",
-    "locationHint": "Utilisé dans la section du jeûne pour afficher les heures de lever et coucher du soleil.",
+    "locationHint": "Utilisé dans les vues du calendrier et la section du jeûne pour afficher les heures de lever et coucher du soleil.",
+    "showSunTimes": "Afficher le lever et le coucher du soleil",
     "personalCalendars": "CALENDRIERS PERSONNELS",
     "deviceCalendar": "Calendrier de l'appareil",
     "deviceCalendarConfirmGrant": "Autoriser l'accès aux calendriers de l'appareil ?",
@@ -170,7 +171,8 @@
     "notificationSettings": "Notifications",
     "fastingAlarms": "Alarmes du jeûne",
     "fastingAlarmsHint": "Gérez les alertes de lever et coucher du soleil pour le jeûne. Vous pouvez aussi les modifier depuis la page Jeûne.",
-    "openFastingAlarms": "Alarmes de jeûne"
+    "openFastingAlarms": "Alarmes de jeûne",
+    "showWeeklyView": "Vue hebdomadaire"
   },
   "calendar": {
     "today": "Aujourd'hui",
@@ -195,11 +197,27 @@
     "confirmDelete": "Êtes-vous sûr de vouloir supprimer cet événement ?",
     "alert": "Alerte",
     "location": "Lieu",
+    "videoCall": "Appel vidéo",
+    "joinVideoCall": "Rejoindre",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "Ouvrir dans Apple Maps",
     "openInGoogleMaps": "Ouvrir dans Google Maps",
     "mapAttribution": "© les contributeurs d’OpenStreetMap",
     "none": "Aucune",
     "visualization": "Affichage Calendrier",
+    "viewMonth": "Vue mensuelle",
+    "viewWeek": "Vue hebdomadaire",
+    "viewDay": "Jour",
+    "viewThreeDays": "3 jours",
+    "monthCompact": "Mois compact",
+    "monthDetailed": "Mois détaillé",
+    "eventDayOfTotal": "jour {{day}} sur {{total}}",
     "previous": "Précédent",
     "next": "Suivant",
     "editEvent": "Modifier l'événement"
@@ -304,6 +322,14 @@
   },
   "offline": {
     "banner": "Pas de connexion internet. Certaines fonctionnalités peuvent être indisponibles."
+  },
+  "syncPrompt": {
+    "title": "Calendrier et Rappels",
+    "message": "Affichez vos événements Calendrier et vos Rappels Apple à côté des dates bahá'íes, et ajoutez-en depuis l'application.",
+    "continue": "Continuer",
+    "hint": "iOS vous demandera ensuite votre autorisation. Vous pourrez la modifier à tout moment dans les Réglages.",
+    "chooseTitle": "Choisissez vos calendriers",
+    "chooseHint": "Choisissez les calendriers affichés à côté des dates bahá'íes et celui où enregistrer les nouveaux événements. Vous pourrez modifier ce choix à tout moment dans les Réglages."
   },
   "privacy": {
     "title": "Politique de confidentialité",

@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "الاستجابة اللمسية",
     "hapticFeedbackHint": "استشعر اهتزازًا خفيفًا أثناء التمرير عبر منتقيات العجلة.",
     "calendarViewLabel": "عرض التقويم",
-    "densityLabel": "كثافة العرض",
+    "densityLabel": "التصور الشهري",
     "gregorian": "ميلادي",
     "mixed": "مختلط",
     "locationLabel": "الموقع الافتراضي",
-    "locationHint": "يُستخدم في قسم الصيام لعرض أوقات الشروق والغروب.",
+    "locationHint": "يُستخدم في عروض التقويم وقسم الصيام لعرض أوقات الشروق والغروب.",
+    "showSunTimes": "إظهار الشروق والغروب",
     "personalCalendars": "التقويمات الشخصية",
     "deviceCalendar": "تقويم الجهاز",
     "deviceCalendarConfirmGrant": "هل تريد السماح بالوصول إلى تقاويم الجهاز؟",
@@ -170,7 +171,8 @@
     "notificationSettings": "إشعارات",
     "fastingAlarms": "تنبيهات الصيام",
     "fastingAlarmsHint": "أدر تنبيهات الشروق والغروب للصيام. يمكنك أيضًا تعديلها من صفحة الصيام.",
-    "openFastingAlarms": "منبهات الصيام"
+    "openFastingAlarms": "منبهات الصيام",
+    "showWeeklyView": "العرض الأسبوعي"
   },
   "calendar": {
     "today": "اليوم",
@@ -195,11 +197,27 @@
     "confirmDelete": "هل أنت متأكد أنك تريد حذف هذا الحدث؟",
     "alert": "تنبيه",
     "location": "الموقع",
+    "videoCall": "مكالمة فيديو",
+    "joinVideoCall": "انضمام",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "فتح في خرائط Apple",
     "openInGoogleMaps": "فتح في خرائط Google",
     "mapAttribution": "© مساهمو OpenStreetMap",
     "none": "لا شيء",
     "visualization": "عرض التقويم",
+    "viewMonth": "عرض شهري",
+    "viewWeek": "عرض أسبوعي",
+    "viewDay": "عرض اليوم",
+    "viewThreeDays": "3 أيام",
+    "monthCompact": "الشهر المضغوط",
+    "monthDetailed": "الشهر التفصيلي",
+    "eventDayOfTotal": "اليوم {{day}} من {{total}}",
     "previous": "السابق",
     "next": "التالي",
     "editEvent": "تحرير الحدث"
@@ -315,6 +333,14 @@
   },
   "offline": {
     "banner": "لا يوجد اتصال بالإنترنت. قد تكون بعض الميزات غير متاحة."
+  },
+  "syncPrompt": {
+    "title": "التقويم والتذكيرات",
+    "message": "اعرض أحداث تقويم Apple والتذكيرات بجانب التواريخ البهائية، وأضف أحداثًا جديدة من التطبيق.",
+    "continue": "متابعة",
+    "hint": "سيطلب iOS إذنك بعد ذلك. يمكنك تغيير ذلك في أي وقت من الإعدادات.",
+    "chooseTitle": "اختر تقاويمك",
+    "chooseHint": "اختر التقاويم التي تظهر بجانب التواريخ البهائية والتقويم الذي تُحفظ فيه الأحداث الجديدة. يمكنك تغيير ذلك في أي وقت من الإعدادات."
   },
   "privacy": {
     "title": "سياسة الخصوصية",

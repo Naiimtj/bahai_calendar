@@ -1,8 +1,18 @@
 import { useMonthPager } from '../hooks/useMonthPager';
 
-/** Month grid that follows the finger; the adjacent months peek in from the sides while swiping. */
-export default function MonthPager({ pageKey, renderMonth, onPrev, onNext }) {
-  const { viewportRef, trackRef, paging } = useMonthPager({ onPrev, onNext });
+/** Page view that follows the finger, with adjacent ranges visible while swiping. */
+export default function MonthPager({
+  pageKey,
+  renderMonth,
+  onPrev,
+  onNext,
+  mobileOnly = false,
+}) {
+  const { viewportRef, trackRef, paging } = useMonthPager({
+    onPrev,
+    onNext,
+    mobileOnly,
+  });
 
   return (
     <div ref={viewportRef} className="touch-pan-y overflow-hidden">

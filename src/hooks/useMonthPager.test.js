@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getReleaseVelocity, getPageDirection } from './useMonthPager';
+import {
+  canStartPagerGesture,
+  getReleaseVelocity,
+  getPageDirection,
+} from './useMonthPager';
 
 describe('getReleaseVelocity', () => {
   it('returns 0 with fewer than two samples inside the window', () => {
@@ -43,6 +47,18 @@ describe('getReleaseVelocity', () => {
         300,
       ),
     ).toBe(0);
+  });
+});
+
+describe('canStartPagerGesture', () => {
+  it('enables mobile-only paging only on mobile viewports', () => {
+    expect(canStartPagerGesture(true, true)).toBe(true);
+    expect(canStartPagerGesture(true, false)).toBe(false);
+  });
+
+  it('keeps general paging available at every width', () => {
+    expect(canStartPagerGesture(false, false)).toBe(true);
+    expect(canStartPagerGesture(false, true)).toBe(true);
   });
 });
 

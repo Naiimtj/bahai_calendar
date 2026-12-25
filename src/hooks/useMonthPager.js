@@ -29,11 +29,15 @@ export function getPageDirection(offset, velocity, width) {
   return 0;
 }
 
+export function canStartPagerGesture(mobileOnly, isMobileViewport) {
+  return !mobileOnly || isMobileViewport;
+}
+
 function readTranslateX(element) {
   return new DOMMatrixReadOnly(getComputedStyle(element).transform).m41;
 }
 
-export function useMonthPager({ onPrev, onNext }) {
+export function useMonthPager({ onPrev, onNext, mobileOnly = false }) {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const [paging, setPaging] = useState(false);
@@ -84,6 +88,14 @@ export function useMonthPager({ onPrev, onNext }) {
 
     const handleTouchStart = (event) => {
       suppressClick = false;
+      if (
+        !canStartPagerGesture(
+          mobileOnly,
+          window.matchMedia('(max-width: 767px)').matches,
+        )
+      ) {
+        return;
+      }
       if (event.touches.length > 1) {
         cancelGesture();
         return;
@@ -195,7 +207,7 @@ export function useMonthPager({ onPrev, onNext }) {
       viewport.removeEventListener('click', handleClickCapture, true);
       animation?.cancel();
     };
-  }, []);
+  }, [mobileOnly]);
 
   return { viewportRef, trackRef, paging };
 }

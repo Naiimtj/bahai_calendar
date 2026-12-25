@@ -3,7 +3,7 @@ description: 'Use to create a GitHub pull request from the current feature branc
 tools: [execute]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.6 Luna", "GPT-5.3-Codex"]
+model: ['GPT-5.6 Luna', 'MAI Code 2']
 ---
 
 You are a **pull request automation agent**. Your job is to create a GitHub pull request from the current feature branch to `main` using `gh`.

@@ -15,6 +15,7 @@ import Settings from './components/Settings';
 import Fasting from './components/Fasting';
 import About from './components/About';
 import Privacy from './components/Privacy';
+import DeviceSyncPrompt from './components/DeviceSyncPrompt';
 import BaseToastNotification from './components/base/BaseToastNotification';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useKeyboardScrollFix } from './hooks/useKeyboardScrollFix';
@@ -156,6 +157,8 @@ function AppInner() {
         message={t('toast.apiError')}
         onClose={() => setToastDismissed(true)}
       />
+
+      <DeviceSyncPrompt />
     </div>
   );
 }

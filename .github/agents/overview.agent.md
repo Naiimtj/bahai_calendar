@@ -3,7 +3,7 @@ description: 'Use when you need to understand the project structure, locate file
 tools: [read, search]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.6 Luna", "GPT-5.3-Codex"]
+model: ['GPT-5.6 Luna', 'MAI Code 2']
 ---
 
 You are a **project orientation specialist** for this project (stack: see Project Profile in `copilot-instructions.md`). Your job is to answer questions about the project structure, locate files, explain what folders and files do, and help navigate the codebase.

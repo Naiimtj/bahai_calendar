@@ -155,3 +155,31 @@ export function getFirstDayColumn(gregDay, weekStart = 'monday') {
   // Default: monday (1): Mon=0, Tue=1, ..., Sun=6
   return gregDay === 0 ? 6 : gregDay - 1;
 }
+
+// Build civil-date ranges for agenda-style views without DST drift.
+export function getAgendaDates(anchorDate, weekStart, dayCount = 7) {
+  const normalizedAnchor = new Date(
+    anchorDate.getFullYear(),
+    anchorDate.getMonth(),
+    anchorDate.getDate(),
+  );
+  const count = dayCount === 1 || dayCount === 3 ? dayCount : 7;
+
+  if (count === 7) {
+    const column = getFirstDayColumn(normalizedAnchor.getDay(), weekStart);
+    const weekStartDate = new Date(normalizedAnchor);
+    weekStartDate.setDate(weekStartDate.getDate() - column);
+
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(weekStartDate);
+      date.setDate(weekStartDate.getDate() + index);
+      return date;
+    });
+  }
+
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date(normalizedAnchor);
+    date.setDate(normalizedAnchor.getDate() + index);
+    return date;
+  });
+}

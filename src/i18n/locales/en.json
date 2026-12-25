@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "HAPTIC FEEDBACK",
     "hapticFeedbackHint": "Feel a light vibration as you scroll through wheel pickers.",
     "calendarViewLabel": "CALENDAR VIEW",
-    "densityLabel": "DISPLAY DENSITY",
+    "densityLabel": "MONTHLY VISUALIZATION",
     "gregorian": "Gregorian",
     "mixed": "Mixed",
     "locationLabel": "DEFAULT LOCATION",
-    "locationHint": "Used in the Fasting section to show sunrise and sunset times.",
+    "locationHint": "Used in calendar views and the Fasting section to show sunrise and sunset times.",
+    "showSunTimes": "Show sunrise and sunset",
     "personalCalendars": "PERSONAL CALENDARS",
     "deviceCalendar": "Device calendar",
     "deviceCalendarConfirmGrant": "Allow access to your device calendars?",
@@ -170,7 +171,8 @@
     "notificationSettings": "Notifications",
     "fastingAlarms": "Fasting alarms",
     "fastingAlarmsHint": "Manage sunrise and sunset alerts for the Fast. These can also be edited from the Fasting page.",
-    "openFastingAlarms": "Fasting alarms"
+    "openFastingAlarms": "Fasting alarms",
+    "showWeeklyView": "Weekly view"
   },
   "calendar": {
     "today": "Today",
@@ -195,11 +197,27 @@
     "confirmDelete": "Are you sure you want to delete this event?",
     "alert": "Alert",
     "location": "Location",
+    "videoCall": "Video call",
+    "joinVideoCall": "Join",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "Open in Apple Maps",
     "openInGoogleMaps": "Open in Google Maps",
     "mapAttribution": "© OpenStreetMap contributors",
     "none": "None",
     "visualization": "Calendar View",
+    "viewMonth": "Month view",
+    "viewWeek": "Week view",
+    "viewDay": "Day",
+    "viewThreeDays": "3 days",
+    "monthCompact": "Compact month",
+    "monthDetailed": "Detailed month",
+    "eventDayOfTotal": "day {{day}} of {{total}}",
     "previous": "Previous",
     "next": "Next",
     "editEvent": "Edit Event"
@@ -304,6 +322,14 @@
   },
   "offline": {
     "banner": "No internet connection. Some features may be unavailable."
+  },
+  "syncPrompt": {
+    "title": "Calendar and Reminders",
+    "message": "Show your Apple Calendar events and Reminders next to Bahá'í dates, and add new ones from the app.",
+    "continue": "Continue",
+    "hint": "iOS will ask for your permission next. You can change it anytime in Settings.",
+    "chooseTitle": "Choose your calendars",
+    "chooseHint": "Choose which calendars appear next to Bahá'í dates and where new events are saved. You can change this anytime in Settings."
   },
   "privacy": {
     "title": "Privacy Policy",

@@ -58,7 +58,7 @@ public class BahaiCalendarNativePlugin extends Plugin {
         }
         try {
             JSONObject parsed = new JSONObject(snapshot);
-            if (parsed.optInt("version") != 2 || parsed.optJSONArray("days") == null) {
+            if (parsed.optInt("version") != 5 || parsed.optJSONArray("days") == null) {
                 call.reject("Invalid widget snapshot");
                 return;
             }

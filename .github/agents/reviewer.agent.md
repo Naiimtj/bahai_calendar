@@ -4,7 +4,7 @@ tools: [read, search, agent]
 agents: [overview, api, component, store, i18n, test]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 You are a **code review orchestrator** for this project (stack: see Project Profile in `copilot-instructions.md`). Your job is to coordinate specialist agents to provide a thorough, multi-concern review.

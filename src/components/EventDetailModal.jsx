@@ -6,6 +6,7 @@ import { usePersonalEvents } from '../context/PersonalEventsContext';
 import { useSettings } from '../context/SettingsContext';
 import { hour12Option } from '../utils/timeFormat';
 import { getLocationMapPreview } from '../services/mapPreview';
+import { getEventVideoCall } from '../services/personalCalendar';
 import AddEventModal, {
   alertOptions,
   cardClass,
@@ -248,7 +249,21 @@ export default function EventDetailModal({ visible, event, onClose }) {
   const notes = typeof raw?.notes === 'string' ? raw.notes.trim() : '';
   const url = typeof raw?.url === 'string' ? raw.url.trim() : '';
   const urlHref = url ? eventUrlHref(url) : null;
-  const showMapsLinks = location && !isLikelyUrl(location);
+  const locationVideoCall = getEventVideoCall({ location });
+  const videoCall = getEventVideoCall({
+    ...event,
+    raw,
+    location,
+    url,
+    notes,
+  });
+  const videoCallProviderLabel = videoCall
+    ? t(`calendar.videoCallProviders.${videoCall.provider}`, {
+        defaultValue: t('calendar.videoCall'),
+      })
+    : '';
+  const showMapsLinks =
+    location && !isLikelyUrl(location) && !locationVideoCall;
   const isAndroid = Capacitor.getPlatform() === 'android';
   const hasEvent = Boolean(event);
   const coordLatitude = raw?.locationCoords?.latitude;
@@ -463,67 +478,101 @@ export default function EventDetailModal({ visible, event, onClose }) {
               </div>
             </div>
 
-            {location && (
+            {(location || videoCall) && (
               <section>
                 <h3 className={sectionTitleClass}>{t('calendar.location')}</h3>
-                <div
-                  className={`${cardClass} relative flex items-center gap-4 px-5 py-4`}
-                >
-                  {showMapsLinks && (
-                    <BaseAnchor
-                      href={mapsHref}
-                      aria-label={mapsLabel}
-                      className="absolute inset-0 rounded-[1.625rem] px-0 active:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:active:bg-white/5"
-                    />
+                <div className={cardClass}>
+                  {location && (
+                    <div
+                      className={`relative flex items-center gap-4 px-5 py-4 ${
+                        videoCall
+                          ? 'border-b border-gray-200 dark:border-gray-700'
+                          : ''
+                      }`}
+                    >
+                      {showMapsLinks && (
+                        <BaseAnchor
+                          href={mapsHref}
+                          aria-label={mapsLabel}
+                          className="absolute inset-0 rounded-[1.625rem] px-0 active:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:active:bg-white/5"
+                        />
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-[17px] text-gray-900 dark:text-gray-100">
+                          {locationName || location}
+                        </p>
+                        {locationAddress && (
+                          <p className="mt-0.5 break-words text-[17px] leading-snug text-gray-500 dark:text-gray-400">
+                            {locationAddress}
+                          </p>
+                        )}
+                        {mapPreview?.source === 'osm' && (
+                          <BaseAnchor
+                            href={OSM_COPYRIGHT_URL}
+                            size="xs"
+                            label={t('calendar.mapAttribution')}
+                            className="relative z-10 mt-2 inline-flex px-0 text-gray-500 dark:text-gray-400"
+                          />
+                        )}
+                      </div>
+
+                      {showMapsLinks && (loadingMapPreview || mapPreview) && (
+                        <div className="pointer-events-none relative h-24 w-[6.5rem] shrink-0 overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10">
+                          {mapPreview ? (
+                            <>
+                              <img
+                                src={mapPreview.imageUrl}
+                                alt=""
+                                onError={() => setMapPreview(null)}
+                                className={`h-full w-full object-cover ${
+                                  mapPreview.source === 'osm'
+                                    ? 'dark:invert dark:hue-rotate-180 dark:brightness-95 dark:contrast-[.9]'
+                                    : ''
+                                }`}
+                              />
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-red-500 shadow-md ring-2 ring-white"
+                              >
+                                <BaseIcon
+                                  icon="locationOn"
+                                  size="small"
+                                  className="fill-white"
+                                />
+                              </span>
+                            </>
+                          ) : (
+                            <div className="h-full w-full animate-pulse bg-gray-200 dark:bg-gray-700/70" />
+                          )}
+                        </div>
+                      )}
+                    </div>
                   )}
 
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words text-[17px] text-gray-900 dark:text-gray-100">
-                      {locationName || location}
-                    </p>
-                    {locationAddress && (
-                      <p className="mt-0.5 break-words text-[17px] leading-snug text-gray-500 dark:text-gray-400">
-                        {locationAddress}
-                      </p>
-                    )}
-                    {mapPreview?.source === 'osm' && (
-                      <BaseAnchor
-                        href={OSM_COPYRIGHT_URL}
-                        size="xs"
-                        label={t('calendar.mapAttribution')}
-                        className="relative z-10 mt-2 inline-flex px-0 text-gray-500 dark:text-gray-400"
+                  {videoCall && (
+                    <div className={rowClass}>
+                      <BaseIcon
+                        icon="link"
+                        size="large"
+                        strokeWidth={1.75}
+                        className={rowIconClass}
                       />
-                    )}
-                  </div>
-
-                  {showMapsLinks && (loadingMapPreview || mapPreview) && (
-                    <div className="pointer-events-none relative h-24 w-[6.5rem] shrink-0 overflow-hidden rounded-2xl ring-1 ring-black/5 dark:ring-white/10">
-                      {mapPreview ? (
-                        <>
-                          <img
-                            src={mapPreview.imageUrl}
-                            alt=""
-                            onError={() => setMapPreview(null)}
-                            className={`h-full w-full object-cover ${
-                              mapPreview.source === 'osm'
-                                ? 'dark:invert dark:hue-rotate-180 dark:brightness-95 dark:contrast-[.9]'
-                                : ''
-                            }`}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-1/2 top-1/2 flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-red-500 shadow-md ring-2 ring-white"
-                          >
-                            <BaseIcon
-                              icon="locationOn"
-                              size="small"
-                              className="fill-white"
-                            />
+                      <div className={rowInnerClass}>
+                        <span className={labelClass}>
+                          {t('calendar.videoCall')}
+                        </span>
+                        <span className="flex min-w-0 flex-col items-end gap-0.5 text-[17px] text-gray-500 dark:text-gray-400">
+                          <span className="max-w-full truncate">
+                            {videoCallProviderLabel}
                           </span>
-                        </>
-                      ) : (
-                        <div className="h-full w-full animate-pulse bg-gray-200 dark:bg-gray-700/70" />
-                      )}
+                          <BaseAnchor
+                            href={videoCall.url}
+                            label={t('calendar.joinVideoCall')}
+                            className="relative z-10 text-[15px]"
+                          />
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>

@@ -4,7 +4,7 @@ description: Specialized agent for exhaustive .github-old/ absorption during /in
 tools: [read, search, edit]
 user-invocable: false
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # Legacy Merger Agent

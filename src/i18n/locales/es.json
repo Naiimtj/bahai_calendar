@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "VIBRACIÓN HÁPTICA",
     "hapticFeedbackHint": "Sentirás una ligera vibración al desplazarte por los selectores de rueda.",
     "calendarViewLabel": "VISTA DEL CALENDARIO",
-    "densityLabel": "DENSIDAD DE VISUALIZACIÓN",
+    "densityLabel": "VISUALIZACIÓN MENSUAL",
     "gregorian": "Gregoriano",
     "mixed": "Mixto",
     "locationLabel": "UBICACIÓN PREDETERMINADA",
-    "locationHint": "Se usará en la sección de Ayuno para mostrar los horarios del sol.",
+    "locationHint": "Se usará en las vistas del calendario y en la sección de Ayuno para mostrar los horarios del sol.",
+    "showSunTimes": "Mostrar amanecer y atardecer",
     "personalCalendars": "CALENDARIOS PERSONALES",
     "deviceCalendar": "Calendario del dispositivo",
     "deviceCalendarConfirmGrant": "¿Permitir acceso a los calendarios del dispositivo?",
@@ -170,7 +171,8 @@
     "notificationSettings": "Notificaciones",
     "fastingAlarms": "Alarmas del Ayuno",
     "fastingAlarmsHint": "Gestiona los avisos de amanecer y atardecer del Ayuno. También puedes editarlos desde la página del Ayuno.",
-    "openFastingAlarms": "Alarmas del Ayuno"
+    "openFastingAlarms": "Alarmas del Ayuno",
+    "showWeeklyView": "Vista semanal"
   },
   "calendar": {
     "today": "Hoy",
@@ -195,11 +197,27 @@
     "confirmDelete": "¿Estás seguro de que quieres eliminar este evento?",
     "alert": "Alerta",
     "location": "Ubicación",
+    "videoCall": "Videollamada",
+    "joinVideoCall": "Unirse",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "Abrir en Apple Maps",
     "openInGoogleMaps": "Abrir en Google Maps",
     "mapAttribution": "© colaboradores de OpenStreetMap",
     "none": "Ninguna",
     "visualization": "Vista Calendario",
+    "viewMonth": "Vista mensual",
+    "viewWeek": "Vista semanal",
+    "viewDay": "Día",
+    "viewThreeDays": "3 días",
+    "monthCompact": "Mes compacto",
+    "monthDetailed": "Mes con detalles",
+    "eventDayOfTotal": "día {{day}} de {{total}}",
     "previous": "Anterior",
     "next": "Siguiente",
     "editEvent": "Editar evento"
@@ -305,6 +323,14 @@
   "offline": {
     "banner": "Sin conexión a internet. Algunas funciones pueden no estar disponibles."
   },
+  "syncPrompt": {
+    "title": "Calendario y Recordatorios",
+    "message": "Muestra tus eventos de Calendario y Recordatorios de Apple junto a las fechas bahá'ís y añade nuevos desde la app.",
+    "continue": "Continuar",
+    "hint": "A continuación, iOS te pedirá permiso. Puedes cambiarlo cuando quieras en Ajustes.",
+    "chooseTitle": "Elige tus calendarios",
+    "chooseHint": "Elige qué calendarios se muestran junto a las fechas bahá'ís y en cuál se guardan los eventos nuevos. Puedes cambiarlo cuando quieras en Ajustes."
+  },
   "privacy": {
     "title": "Política de Privacidad",
     "dataCollectionTitle": "Recopilación de datos",
@@ -382,7 +408,7 @@
     "10": "Poder",
     "11": "Voluntad",
     "12": "Conocimiento",
-    "13": "Potencia",
+    "13": "Poder",
     "14": "Discurso",
     "15": "Preguntas",
     "16": "Honor",

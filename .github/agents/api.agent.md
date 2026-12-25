@@ -3,7 +3,7 @@ description: 'Use when adding, modifying, or debugging fetch-based service modul
 tools: [read, edit, search, web]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 You are an **API integration specialist** for this project (stack: see Project Profile in `copilot-instructions.md`). Your job is to add, modify, and debug API calls that communicate with the backend APIs.

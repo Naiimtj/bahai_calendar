@@ -111,6 +111,7 @@ Before running ANY of these, stop and ask the user for explicit confirmation:
 - Each agent ONLY modifies files inside its declared scope (see agent frontmatter + `TOOLS.md`).
 - If a task requires a file outside the current agent's scope → **delegate or escalate**, never bypass.
 - Respect explicit user scope limits ("only this folder", "don't touch X") strictly.
+- Stay inside the workspace root: never read, write, delete, or run commands on paths outside it (home folder, other projects, `/tmp`, user/system settings) without explicit user permission for that exact path. Commands suggested to the user must use explicit absolute target paths, never `.` or `~`.
 - Never "improve" surrounding code that wasn't part of the request (no drive-by refactors).
 - Never create documentation files unless explicitly requested.
 - During `/migrate-frontend`, treat the confirmed legacy source as read-only and

@@ -15,7 +15,7 @@ Living map for Bahai Calendar, a React 19 + Vite 6 SPA.
 ## Structure
 
 - `src/App.jsx`: shell and state-driven navigation.
-- `src/components/`: calendar views (month grids share the swipeable `MonthPager`), modals, pages, base primitives, and platform capability regression coverage in `remindersVisibility.test.js`.
+- `src/components/`: calendar views (month grids share the swipeable `MonthPager`), modals, pages, base primitives, the iOS first-run Calendar/Reminders setup (`DeviceSyncPrompt`, with focused tests) that reuses the Settings calendar pickers in `DeviceCalendarSettings.jsx`, and platform capability regression coverage in `remindersVisibility.test.js`.
 - `src/context/`: Settings, Badíʿ year, navigation, and personal-event state.
 - `src/hooks/`: month swipe pager (`useMonthPager`, with focused gesture tests), online status, fasting alarms, event notifications (with focused notification tests), keyboard behavior, and native widget sync (`useWidgetSync`).
 - `src/i18n/locales/`: six locale JSON files.

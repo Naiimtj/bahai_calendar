@@ -7,7 +7,6 @@ import { reorderWeekdays } from '../lib/badiDate';
 import {
   buildWidgetSnapshot,
   isWidgetSyncSupported,
-  loadSavedLocation,
   pushWidgetSnapshot,
 } from '../services/widgetSnapshot';
 
@@ -19,7 +18,7 @@ const SYNC_DEBOUNCE_MS = 1500;
  */
 export function useWidgetSync() {
   const { t } = useTranslation();
-  const { settings, lang } = useSettings();
+  const { settings, lang, location } = useSettings();
   const { loading, gregorianToBadi, getHolyDayForDate, isRidvanPeriod } =
     useBadiYear();
   const { eventsForDate } = usePersonalEvents();
@@ -41,7 +40,7 @@ export function useWidgetSync() {
         getHolyDayForDate,
         isRidvanPeriod,
         eventsForDate,
-        sunsetLocation: dateShift === 'sunset' ? loadSavedLocation() : null,
+        sunsetLocation: dateShift === 'sunset' ? location : null,
       });
       if (!snapshot.days.length) return;
       // Best effort: the next data change retries.
@@ -53,6 +52,7 @@ export function useWidgetSync() {
     lang,
     weekStart,
     dateShift,
+    location,
     t,
     gregorianToBadi,
     getHolyDayForDate,

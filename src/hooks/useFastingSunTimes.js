@@ -1,6 +1,150 @@
 import { useMemo, useState, useEffect } from 'react';
 import { useBadiYear } from '../context/BadiYearContext';
-import { fetchFastingSunTimes } from '../services/sunTimesApi';
+import { useSettings } from '../context/SettingsContext';
+import {
+  fetchCachedSunTimes,
+  getCachedSunTimesForDate,
+} from '../services/sunTimesApi';
+
+function localDateKey(date) {
+  const parsed = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+}
+
+function expandedMonthRange(startValue, endValue) {
+  const dates = [startValue, endValue]
+    .map((value) => (value instanceof Date ? value : new Date(value)))
+    .filter((date) => !Number.isNaN(date.getTime()));
+  if (!dates.length) return null;
+
+  const earliest = new Date(Math.min(...dates.map((date) => date.getTime())));
+  const latest = new Date(Math.max(...dates.map((date) => date.getTime())));
+  return {
+    start: new Date(earliest.getFullYear(), earliest.getMonth(), 1),
+    end: new Date(latest.getFullYear(), latest.getMonth() + 1, 0),
+  };
+}
+
+function calendarSunTimeRanges(startDate, endDate, selectedDate) {
+  const visibleRange = expandedMonthRange(startDate, endDate);
+  const selectedRange = expandedMonthRange(selectedDate, selectedDate);
+  const ranges = visibleRange ? [visibleRange] : [];
+
+  if (
+    selectedRange &&
+    (!visibleRange ||
+      selectedRange.end < visibleRange.start ||
+      selectedRange.start > visibleRange.end)
+  ) {
+    ranges.push(selectedRange);
+  }
+
+  return ranges.sort((first, second) => first.start - second.start);
+}
+
+export function useCalendarSunTimes({
+  startDate,
+  endDate,
+  selectedDate,
+  enabled = true,
+}) {
+  const { location } = useSettings();
+  const ranges = calendarSunTimeRanges(startDate, endDate, selectedDate);
+  const primaryStartMs = ranges[0]?.start.getTime() ?? null;
+  const primaryEndMs = ranges[0]?.end.getTime() ?? null;
+  const secondaryStartMs = ranges[1]?.start.getTime() ?? null;
+  const secondaryEndMs = ranges[1]?.end.getTime() ?? null;
+  const selectedKey = localDateKey(selectedDate);
+  const locationKey = location
+    ? `${Number(location.lat).toFixed(6)}|${Number(location.lon).toFixed(6)}`
+    : '';
+  const rangeKey = [
+    primaryStartMs,
+    primaryEndMs,
+    secondaryStartMs,
+    secondaryEndMs,
+  ]
+    .filter((value) => value !== null)
+    .join('|');
+  const requestKey =
+    enabled && locationKey && rangeKey ? `${locationKey}|${rangeKey}` : '';
+  const [snapshot, setSnapshot] = useState({
+    key: '',
+    loading: false,
+    values: [],
+  });
+
+  useEffect(() => {
+    if (!requestKey || !location) {
+      setSnapshot({ key: requestKey, loading: false, values: [] });
+      return undefined;
+    }
+
+    let active = true;
+    setSnapshot({ key: requestKey, loading: true, values: [] });
+    const requests = [
+      fetchCachedSunTimes(
+        location.lat,
+        location.lon,
+        new Date(primaryStartMs),
+        new Date(primaryEndMs),
+      ),
+    ];
+    if (secondaryStartMs !== null && secondaryEndMs !== null) {
+      requests.push(
+        fetchCachedSunTimes(
+          location.lat,
+          location.lon,
+          new Date(secondaryStartMs),
+          new Date(secondaryEndMs),
+        ),
+      );
+    }
+    Promise.all(requests)
+      .then((results) => {
+        if (active) {
+          setSnapshot({
+            key: requestKey,
+            loading: false,
+            values: results.flat(),
+          });
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setSnapshot({ key: requestKey, loading: false, values: [] });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    location,
+    primaryEndMs,
+    primaryStartMs,
+    requestKey,
+    secondaryEndMs,
+    secondaryStartMs,
+  ]);
+
+  const currentSnapshot = snapshot.key === requestKey;
+  const values = currentSnapshot ? snapshot.values : [];
+  const selectedSunTimes =
+    (selectedKey
+      ? values.find((value) => localDateKey(value?.date) === selectedKey)
+      : null) ||
+    (enabled && location && selectedDate
+      ? getCachedSunTimesForDate(location.lat, location.lon, selectedDate)
+      : null);
+
+  return {
+    sunTimes: values,
+    selectedSunTimes,
+    loading: Boolean(requestKey) && (!currentSnapshot || snapshot.loading),
+  };
+}
 
 /**
  * Computes the current-or-next Bahá'í Fast period and, once a location is
@@ -11,6 +155,7 @@ import { fetchFastingSunTimes } from '../services/sunTimesApi';
 export function useFastingSunTimes() {
   const { allEvents, gregorianToBadi, badiToGregorian, loading } =
     useBadiYear();
+  const { location, saveLocation, clearLocation } = useSettings();
   const today = useMemo(() => new Date(), []);
   const badi = useMemo(() => gregorianToBadi(today), [gregorianToBadi, today]);
 
@@ -78,14 +223,6 @@ export function useFastingSunTimes() {
   const fastStartMs = fast?.start?.getTime() ?? null;
   const fastEndMs = fast?.end?.getTime() ?? null;
 
-  const [location, setLocationState] = useState(() => {
-    try {
-      const s = localStorage.getItem('bahai-location');
-      return s ? JSON.parse(s) : null;
-    } catch {
-      return null;
-    }
-  });
   const [sunTimes, setSunTimes] = useState(null);
   const [loadingSun, setLoadingSun] = useState(false);
 
@@ -94,24 +231,9 @@ export function useFastingSunTimes() {
       setSunTimes(null);
       return;
     }
-    const cacheKey = `bahai-suntimes-${location.lat.toFixed(4)}-${location.lon.toFixed(4)}-${new Date(fastStartMs).toISOString().slice(0, 10)}`;
-    try {
-      const cached = localStorage.getItem(cacheKey);
-      if (cached) {
-        const parsed = JSON.parse(cached).map((r) => ({
-          date: new Date(r.date),
-          sunrise: new Date(r.sunrise),
-          sunset: new Date(r.sunset),
-        }));
-        setSunTimes(parsed);
-        return;
-      }
-    } catch {
-      // corrupt cache, fall through to fetch
-    }
     setLoadingSun(true);
     const controller = new AbortController();
-    fetchFastingSunTimes(
+    fetchCachedSunTimes(
       location.lat,
       location.lon,
       new Date(fastStartMs),
@@ -119,20 +241,7 @@ export function useFastingSunTimes() {
       controller.signal,
     )
       .then((results) => {
-        try {
-          localStorage.setItem(
-            cacheKey,
-            JSON.stringify(
-              results.map((r) => ({
-                date: r.date.toISOString(),
-                sunrise: r.sunrise.toISOString(),
-                sunset: r.sunset.toISOString(),
-              })),
-            ),
-          );
-        } catch {
-          // storage full or unavailable
-        }
+        if (controller.signal.aborted) return;
         setSunTimes(results);
         setLoadingSun(false);
       })
@@ -143,17 +252,6 @@ export function useFastingSunTimes() {
       controller.abort();
     };
   }, [location, fastStartMs, fastEndMs]);
-
-  const saveLocation = (loc) => {
-    localStorage.setItem('bahai-location', JSON.stringify(loc));
-    setLocationState(loc);
-  };
-
-  const clearLocation = () => {
-    localStorage.removeItem('bahai-location');
-    setLocationState(null);
-    setSunTimes(null);
-  };
 
   return {
     today,

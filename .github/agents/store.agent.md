@@ -3,7 +3,7 @@ description: 'Use when creating, editing, or reviewing React Context providers a
 tools: [read, edit, search]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 You are a **state management specialist** for React Context API. Own providers in `src/context/` and shared hooks in `src/hooks/`.

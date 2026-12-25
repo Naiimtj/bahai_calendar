@@ -29,6 +29,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
         </receiver>
+        <receiver android:name=".BahaiWidgetProvider$MixedDate" android:label="@string/widget_mixed_date" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_info" />
+        </receiver>
         <receiver android:name=".BahaiWidgetProvider$BadiMonth" android:label="@string/widget_badi_month" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_calendar_info" />
@@ -37,17 +41,33 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_calendar_info" />
         </receiver>
+        <receiver android:name=".BahaiWidgetProvider$MixedMonth" android:label="@string/widget_mixed_month" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_small_calendar_info" />
+        </receiver>
+        <receiver android:name=".BahaiWidgetProvider$GregorianFourWeeks" android:label="@string/widget_gregorian_four_weeks" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
+        </receiver>
+        <receiver android:name=".BahaiWidgetProvider$BadiFourWeeks" android:label="@string/widget_badi_four_weeks" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
+        </receiver>
         <receiver android:name=".BahaiWidgetProvider$FourWeeks" android:label="@string/widget_four_weeks" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
         </receiver>
         <receiver android:name=".BahaiWidgetProvider$FullGregorianMonth" android:label="@string/widget_full_gregorian_month" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_full_month_info" />
         </receiver>
         <receiver android:name=".BahaiWidgetProvider$FullBadiMonth" android:label="@string/widget_full_badi_month" android:exported="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_large_info" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_full_month_info" />
+        </receiver>
+        <receiver android:name=".BahaiWidgetProvider$FullMixedMonth" android:label="@string/widget_full_mixed_month" android:exported="true">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_full_month_info" />
         </receiver>
 
         <provider

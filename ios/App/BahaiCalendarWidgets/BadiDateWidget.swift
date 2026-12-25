@@ -19,7 +19,7 @@ private struct BadiDateWidgetView: View {
 
     var body: some View {
         WidgetShell(entry: entry) { data, day in
-            let bahaiEvent = day.events.first(where: { $0.isBahai })
+            let displayEvent = day.events.first
 
             VStack(spacing: 2) {
                 Text(WidgetFormat.badiMonthTitle(name: data.monthName(day.month), meaning: data.monthMeaning(day.month)))
@@ -35,7 +35,7 @@ private struct BadiDateWidgetView: View {
 
                 ZStack {
                     NineStar()
-                        .fill((WidgetPalette.starColor(for: day) ?? WidgetPalette.accent).opacity(bahaiEvent != nil ? 0.32 : 0.16))
+                        .fill((WidgetPalette.starColor(for: day) ?? WidgetPalette.accent).opacity(displayEvent != nil ? 0.32 : 0.16))
                         .aspectRatio(1, contentMode: .fit)
                     Text(verbatim: String(day.day))
                         .font(.system(size: 58, weight: .bold, design: .rounded))
@@ -44,11 +44,19 @@ private struct BadiDateWidgetView: View {
                 }
                 .frame(maxHeight: .infinity)
 
-                if let event = bahaiEvent {
-                    Text(verbatim: event.title)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(WidgetPalette.color(for: event))
-                        .lineLimit(1)
+                if let event = displayEvent {
+                    let hiddenEvents = (day.more ?? 0) + max(day.events.count - 1, 0)
+                    let title = hiddenEvents > 0 ? "\(event.title) +\(hiddenEvents)" : event.title
+                    HStack(spacing: 2) {
+                        if event.isReminder == true {
+                            Image(systemName: event.isCompleted == true ? "checkmark" : "square")
+                                .accessibilityLabel(Text(event.isCompleted == true ? "widget.reminder.completed" : "widget.reminder.pending"))
+                        }
+                        Text(verbatim: title)
+                            .lineLimit(1)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.color(for: event))
                 }
 
                 Text(verbatim: WidgetFormat.gregorian(entry.day, template: "EEEdMMM", locale: data.locale))

@@ -71,11 +71,12 @@ describe('buildWidgetSnapshot', () => {
     const snapshot = buildSnapshot();
 
     expect(WIDGET_DAYS_BEFORE).toBeGreaterThanOrEqual(30);
+    expect(WIDGET_DAYS_AFTER).toBeGreaterThanOrEqual(365);
     expect(snapshot.days).toHaveLength(
       WIDGET_DAYS_BEFORE + WIDGET_DAYS_AFTER + 1,
     );
     expect(snapshot.days[0].date).toBe('2026-08-29');
-    expect(snapshot.days[snapshot.days.length - 1].date).toBe('2027-01-27');
+    expect(snapshot.days[snapshot.days.length - 1].date).toBe('2027-09-29');
 
     for (const day of snapshot.days) {
       expect(day.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -119,9 +120,19 @@ describe('buildWidgetSnapshot', () => {
 
     const day = snapshot.days.find((entry) => entry.date === targetDate);
     expect(day.events).toEqual([
-      { title: 'Naw-Rúz', kind: 'holyDay' },
-      { title: `calendar.feastShort:${MONTHNAMES[1]}`, kind: 'feast' },
-      { title: 'A', kind: 'personal', color: '#ff0000' },
+      { title: 'Naw-Rúz', kind: 'holyDay', lane: 0 },
+      {
+        title: `calendar.feastShort:${MONTHNAMES[1]}`,
+        kind: 'feast',
+        lane: 1,
+      },
+      {
+        title: 'A',
+        kind: 'personal',
+        color: '#ff0000',
+        allDay: false,
+        lane: 2,
+      },
     ]);
     expect(day.events).toHaveLength(WIDGET_MAX_EVENTS_PER_DAY);
     expect(day.more).toBe(1);
@@ -137,7 +148,7 @@ describe('buildWidgetSnapshot', () => {
     });
 
     const day = snapshot.days.find((entry) => entry.date === targetDate);
-    expect(day.events).toEqual([{ title: 'Riḍván', kind: 'ridvan' }]);
+    expect(day.events).toEqual([{ title: 'Riḍván', kind: 'ridvan', lane: 0 }]);
   });
 
   it('includes completion only for reminders in widget events', () => {
@@ -153,12 +164,122 @@ describe('buildWidgetSnapshot', () => {
       {
         title: 'Pending',
         kind: 'personal',
+        allDay: false,
+        lane: 0,
         isReminder: true,
         isCompleted: false,
       },
-      { title: 'Done', kind: 'personal', isReminder: true, isCompleted: true },
-      { title: 'Meeting', kind: 'personal' },
+      {
+        title: 'Done',
+        kind: 'personal',
+        allDay: false,
+        lane: 1,
+        isReminder: true,
+        isCompleted: true,
+      },
+      { title: 'Meeting', kind: 'personal', allDay: false, lane: 2 },
     ]);
+  });
+
+  it('maps personal allDay from source events and defaults missing values to false', () => {
+    const snapshot = buildSnapshot({
+      eventsForDate: () => [
+        { name: 'All-day', _raw: { allDay: true } },
+        { name: 'Timed', _raw: { allDay: false } },
+        { name: 'Unknown', _raw: {} },
+      ],
+    });
+
+    expect(snapshot.days[0].events).toEqual([
+      { title: 'All-day', kind: 'personal', allDay: true, lane: 0 },
+      { title: 'Timed', kind: 'personal', allDay: false, lane: 1 },
+      { title: 'Unknown', kind: 'personal', allDay: false, lane: 2 },
+    ]);
+  });
+
+  it('marks multi-day personal events with continuation flags for widget rendering', () => {
+    const start = new Date(2026, 8, 29, 9, 0);
+    const end = new Date(2026, 9, 1, 10, 0);
+    const coveredDates = ['2026-09-29', '2026-09-30', '2026-10-01'];
+
+    const snapshot = buildSnapshot({
+      gregorianToBadi: () => ({ year: 183, month: 5, day: 2 }),
+      eventsForDate: (date) =>
+        coveredDates.includes(toLocalISO(date))
+          ? [{ name: 'Trip', _raw: { start, end, allDay: false } }]
+          : [],
+    });
+
+    const first = snapshot.days.find((day) => day.date === '2026-09-29');
+    const middle = snapshot.days.find((day) => day.date === '2026-09-30');
+    const last = snapshot.days.find((day) => day.date === '2026-10-01');
+    const spanId = first.events[0].spanId;
+
+    expect(first.events[0]).toMatchObject({
+      title: 'Trip',
+      kind: 'personal',
+      lane: 0,
+      continuesIntoNextDay: true,
+    });
+    expect(typeof spanId).toBe('string');
+    expect(spanId.length).toBeGreaterThan(0);
+    expect(middle.events[0]).toMatchObject({
+      title: 'Trip',
+      kind: 'personal',
+      lane: 0,
+      spanId,
+      continuesFromPreviousDay: true,
+      continuesIntoNextDay: true,
+    });
+    expect(last.events[0]).toMatchObject({
+      title: 'Trip',
+      kind: 'personal',
+      lane: 0,
+      spanId,
+      continuesFromPreviousDay: true,
+    });
+    expect(first.events[0].spanId).toBe(spanId);
+  });
+
+  it('keeps a multi-day event in one lane when same-day events differ', () => {
+    const trip = {
+      name: 'Trip',
+      _raw: {
+        id: 'trip-1',
+        start: new Date(2026, 8, 29, 9, 0),
+        end: new Date(2026, 9, 1, 10, 0),
+        allDay: false,
+      },
+    };
+    const meeting = {
+      name: 'Meeting',
+      _raw: {
+        id: 'meeting-1',
+        start: new Date(2026, 8, 30, 8, 0),
+        end: new Date(2026, 8, 30, 9, 0),
+        allDay: false,
+      },
+    };
+    const coveredDates = ['2026-09-29', '2026-09-30', '2026-10-01'];
+
+    const snapshot = buildSnapshot({
+      gregorianToBadi: () => ({ year: 183, month: 5, day: 2 }),
+      eventsForDate: (date) => {
+        const key = toLocalISO(date);
+        if (key === '2026-09-30') return [meeting, trip];
+        return coveredDates.includes(key) ? [trip] : [];
+      },
+    });
+
+    for (const date of coveredDates) {
+      const day = snapshot.days.find((entry) => entry.date === date);
+      expect(day.events.find((event) => event.title === 'Trip')?.lane).toBe(0);
+    }
+
+    const middle = snapshot.days.find((day) => day.date === '2026-09-30');
+    expect(middle.events.find((event) => event.title === 'Meeting')?.lane).toBe(
+      1,
+    );
   });
 
   it('does not add feast for Ayyam-i-Ha and uses translated month name for regular feast', () => {
@@ -181,6 +302,7 @@ describe('buildWidgetSnapshot', () => {
     expect(feastDay.events).toContainEqual({
       title: `calendar.feastShort:${MONTHNAMES[11]}`,
       kind: 'feast',
+      lane: 0,
     });
   });
 
@@ -280,6 +402,14 @@ describe('buildWidgetSnapshot', () => {
     for (const day of withLocation.days) {
       const [year, month, date] = day.date.split('-').map(Number);
       expect(day.sunset).toBe(sunsetTimestamp(year, month, date, lat, lon));
+    }
+
+    const polar = buildSnapshot({ sunsetLocation: { lat: 90, lon: 0 } });
+    for (const day of polar.days) {
+      const [year, month, date] = day.date.split('-').map(Number);
+      const sunset = sunsetTimestamp(year, month, date, 90, 0);
+      if (sunset === null) expect(day).not.toHaveProperty('sunset');
+      else expect(day.sunset).toBe(sunset);
     }
   });
 });

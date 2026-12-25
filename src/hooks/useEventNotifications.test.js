@@ -56,15 +56,28 @@ describe('useEventNotifications', () => {
   it('keeps personal titles and schedules feasts and holy-day time notes', async () => {
     useSettings.mockReturnValue({
       lang: 'es',
-      settings: { notificationsEvents: true, notificationsBahaiEvents: true },
+      settings: {
+        notificationsEvents: true,
+        notificationsBahaiEvents: true,
+        timeFormat: '24',
+      },
     });
+    const personalStart = new Date(2026, 9, 1, 12);
+    const personalDateTime = new Intl.DateTimeFormat('es', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(personalStart);
     usePersonalEvents.mockReturnValue({
       upcomingEvents: [
         {
           id: 'event',
           title: 'Reunión',
           location: 'Sala 1',
-          start: new Date(2026, 9, 1, 12),
+          start: personalStart,
         },
       ],
     });
@@ -100,7 +113,7 @@ describe('useEventNotifications', () => {
     );
     expect(notifications.map(({ title, body }) => ({ title, body }))).toEqual(
       expect.arrayContaining([
-        { title: 'Reunión', body: 'Sala 1' },
+        { title: 'Reunión', body: `${personalDateTime}\nSala 1` },
         { title: 'Día Sagrado', body: 'Nacimiento del Báb' },
         {
           title: 'Día Sagrado',
@@ -116,6 +129,53 @@ describe('useEventNotifications', () => {
     expect(
       notifications.find(({ title }) => title === 'Reunión').schedule.at,
     ).toEqual(new Date(2026, 9, 1, 12));
+  });
+
+  it('does not duplicate the personal event date-time line when already present', async () => {
+    useSettings.mockReturnValue({
+      lang: 'es',
+      settings: {
+        notificationsEvents: true,
+        notificationsBahaiEvents: false,
+        timeFormat: '24',
+      },
+    });
+    const start = new Date(2026, 9, 1, 12);
+    const dateTimeLine = new Intl.DateTimeFormat('es', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(start);
+
+    usePersonalEvents.mockReturnValue({
+      upcomingEvents: [
+        {
+          id: 'event-2',
+          title: 'Reunión',
+          location: dateTimeLine,
+          start,
+        },
+      ],
+    });
+    useBadiYear.mockReturnValue({ allEvents: [], allMonthStarts: [] });
+
+    useEventNotifications();
+
+    await vi.waitFor(() =>
+      expect(scheduleEventNotifications).toHaveBeenCalledTimes(1),
+    );
+
+    const notifications = scheduleEventNotifications.mock.calls.flatMap(
+      ([entries]) => entries,
+    );
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0]).toMatchObject({
+      title: 'Reunión',
+      body: dateTimeLine,
+    });
   });
 
   it('leaves Apple Reminders to the Reminders app and cancels notifications scheduled before', async () => {

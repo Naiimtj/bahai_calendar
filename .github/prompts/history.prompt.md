@@ -4,7 +4,7 @@ tools: [read, edit]
 description: 'Record the current chat iteration history'
 name: 'history'
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # /history - Conversation History Tracking

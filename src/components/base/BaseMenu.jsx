@@ -68,6 +68,7 @@ export default function BaseMenu({
   displayLabel,
   disabled = false,
   hideChevron = false,
+  triggerIcon,
   className = '',
 }) {
   const rootRef = useRef(null);
@@ -209,23 +210,38 @@ export default function BaseMenu({
             if (!open) openMenu();
           }
         }}
-        className={`flex min-w-0 max-w-full items-center gap-1.5 rounded-lg text-[17px] text-gray-500 transition-opacity active:opacity-60 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-gray-400 dark:focus-visible:ring-btn-primary ${className}`}
+        className={`${
+          triggerIcon
+            ? 'flex h-11 w-11 items-center justify-center rounded-full text-gray-500 transition-opacity active:opacity-60 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-gray-400 dark:focus-visible:ring-btn-primary'
+            : 'flex min-w-0 max-w-full items-center gap-1.5 rounded-lg text-[17px] text-gray-500 transition-opacity active:opacity-60 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-dark dark:text-gray-400 dark:focus-visible:ring-btn-primary'
+        } ${className}`}
       >
-        {selectedOption?.color && (
+        {triggerIcon ? (
           <BaseIcon
-            icon="circle"
-            size="small"
-            color={selectedOption.color}
-            className="shrink-0"
+            icon={triggerIcon}
+            size="md"
+            color="currentColor"
+            className="h-8 w-8 shrink-0 rounded-full p-1"
           />
-        )}
-        <span className="truncate">{text}</span>
-        {!hideChevron && (
-          <BaseIcon
-            icon="chevronUpDown"
-            size="small"
-            className="shrink-0 stroke-gray-400 dark:stroke-gray-500"
-          />
+        ) : (
+          <>
+            {selectedOption?.color && (
+              <BaseIcon
+                icon="circle"
+                size="small"
+                color={selectedOption.color}
+                className="shrink-0"
+              />
+            )}
+            <span className="truncate">{text}</span>
+            {!hideChevron && (
+              <BaseIcon
+                icon="chevronUpDown"
+                size="small"
+                className="shrink-0 stroke-gray-400 dark:stroke-gray-500"
+              />
+            )}
+          </>
         )}
       </button>
 
@@ -329,6 +345,14 @@ export default function BaseMenu({
                           />
                         )}
                       </span>
+                      {opt.icon && (
+                        <BaseIcon
+                          icon={opt.icon}
+                          size="small"
+                          color="currentColor"
+                          className="shrink-0"
+                        />
+                      )}
                       {opt.color && (
                         <BaseIcon
                           icon="circle"

@@ -65,7 +65,7 @@ function MiniMonth({
       className="!flex !flex-col items-start !w-full text-left"
     >
       <h3
-        className={`lg:text-lg text-sm font-bold capitalize mb-1 ${isCurrent ? 'text-primary-text' : ''}`}
+        className={`lg:text-lg text-sm font-bold capitalize mb-1 ${isCurrent ? 'text-primary-text' : 'text-white'}`}
       >
         {monthName}
       </h3>
@@ -91,6 +91,7 @@ export default function YearView({ year, onSelectMonth, onToggle, onToday }) {
   const [years, setYears] = useState(() => buildYears(year));
   const [scrollNudge, setScrollNudge] = useState(0);
   const sectionRefs = useRef(new Map());
+  const monthRefs = useRef(new Map());
   const [visibleYear, setVisibleYear] = useState(year);
 
   useEffect(() => {
@@ -129,7 +130,31 @@ export default function YearView({ year, onSelectMonth, onToggle, onToday }) {
 
   useLayoutEffect(() => {
     focusRef.current?.scrollIntoView({ block: 'start' });
-  }, [focusYear, scrollNudge]);
+
+    const frameId = requestAnimationFrame(() => {
+      const container = containerRef.current;
+      const monthElement = monthRefs.current.get(
+        `${focusYear}-${currentMonth}`,
+      );
+      if (!container || !monthElement) return;
+
+      const containerRect = container.getBoundingClientRect();
+      const monthRect = monthElement.getBoundingClientRect();
+      const monthCenterY =
+        monthRect.top -
+        containerRect.top +
+        container.scrollTop +
+        monthRect.height / 2;
+      const nextScrollTop = Math.max(
+        0,
+        monthCenterY - container.clientHeight / 2,
+      );
+
+      container.scrollTo({ top: nextScrollTop });
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [focusYear, scrollNudge, currentMonth]);
 
   useEffect(() => {
     years.forEach(loadYearsAround);
@@ -188,19 +213,30 @@ export default function YearView({ year, onSelectMonth, onToggle, onToday }) {
             </h2>
             <div className="grid grid-cols-3 gap-x-2 md:gap-x-4 gap-y-4 w-full items-start">
               {Array.from({ length: 12 }, (_, month) => (
-                <MiniMonth
+                <div
                   key={month}
-                  year={displayYear}
-                  month={month}
-                  isCurrent={
-                    displayYear === currentYear && month === currentMonth
-                  }
-                  today={today}
-                  lang={lang}
-                  onSelect={onSelectMonth}
-                  getHolyDayForDate={getHolyDayForDate}
-                  gregorianToBadi={gregorianToBadi}
-                />
+                  ref={(element) => {
+                    const mapKey = `${displayYear}-${month}`;
+                    if (element) {
+                      monthRefs.current.set(mapKey, element);
+                    } else {
+                      monthRefs.current.delete(mapKey);
+                    }
+                  }}
+                >
+                  <MiniMonth
+                    year={displayYear}
+                    month={month}
+                    isCurrent={
+                      displayYear === currentYear && month === currentMonth
+                    }
+                    today={today}
+                    lang={lang}
+                    onSelect={onSelectMonth}
+                    getHolyDayForDate={getHolyDayForDate}
+                    gregorianToBadi={gregorianToBadi}
+                  />
+                </div>
               ))}
             </div>
           </section>

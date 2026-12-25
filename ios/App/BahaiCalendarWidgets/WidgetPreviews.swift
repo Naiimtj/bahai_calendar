@@ -13,6 +13,12 @@ import WidgetKit
     CalendarTimelineProvider.entry(at: .now, data: .sample)
 }
 
+#Preview("Mixed Date", as: .systemSmall) {
+    MixedDateWidget()
+} timeline: {
+    CalendarTimelineProvider.entry(at: .now, data: .sample)
+}
+
 #Preview("Badí' Month", as: .systemSmall) {
     BadiMonthWidget()
 } timeline: {
@@ -25,8 +31,28 @@ import WidgetKit
     CalendarTimelineProvider.entry(at: .now, data: .sample)
 }
 
-#Preview("Four Weeks", as: .systemLarge) {
-    FourWeeksWidget()
+#Preview("Mixed Month", as: .systemSmall) {
+    MixedMonthWidget()
+} timeline: {
+    CalendarTimelineProvider.entry(at: .now, data: .sample)
+}
+
+#Preview("Gregorian Four Weeks", as: .systemLarge) {
+    FourWeeksWidget(mode: .gregorian)
+} timeline: {
+    CalendarTimelineProvider.entry(at: .now, data: .sample)
+    CalendarEntry(date: .now, day: .now, data: nil)
+}
+
+#Preview("Badí' Four Weeks", as: .systemLarge) {
+    FourWeeksWidget(mode: .badi)
+} timeline: {
+    CalendarTimelineProvider.entry(at: .now, data: .sample)
+    CalendarEntry(date: .now, day: .now, data: nil)
+}
+
+#Preview("Mixed Four Weeks", as: .systemLarge) {
+    FourWeeksWidget(mode: .mixed)
 } timeline: {
     CalendarTimelineProvider.entry(at: .now, data: .sample)
     CalendarEntry(date: .now, day: .now, data: nil)
@@ -40,6 +66,12 @@ import WidgetKit
 
 #Preview("Full Badí' Month", as: .systemLarge) {
     FullMonthWidget(mode: .badi)
+} timeline: {
+    CalendarTimelineProvider.entry(at: .now, data: .sample)
+}
+
+#Preview("Full Mixed Month", as: .systemLarge) {
+    FullMonthWidget(mode: .mixed)
 } timeline: {
     CalendarTimelineProvider.entry(at: .now, data: .sample)
 }

@@ -4,7 +4,7 @@ name: 'check-impact'
 argument-hint: "Optional: commit hash, branch name, or timeframe (e.g. '7 days', 'HEAD~5', 'development'). If omitted, you will be asked."
 tools: [read, search, execute]
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # /check-impact — .github Indirect Impact Checker

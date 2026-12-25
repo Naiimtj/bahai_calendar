@@ -12,9 +12,26 @@ function normalize(str) {
     .replace(/[,]/g, '');
 }
 
-function textScore(eventName, query) {
-  const name = normalize(eventName);
-  const q = normalize(query);
+function eventName(event) {
+  return event.event || event.title || event.name || '';
+}
+
+function searchableText(event) {
+  return [eventName(event), event.location, event.notes, event.desc]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function eventDate(event) {
+  const value = event.gregDate || event.start;
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function textScore(eventText, query) {
+  const name = normalize(eventText || '');
+  const q = normalize(query || '');
   if (!q) return 0;
 
   // Exact match
@@ -49,27 +66,29 @@ function textScore(eventName, query) {
 }
 
 /**
- * Search events and return sorted results.
- * @param {Array} allEvents - events from BadiYearContext (with gregDate, event, desc)
+ * Search Bahá'í and personal events and return sorted results.
+ * @param {Array} events - normalized Bahá'í or personal event records
  * @param {string} query - user search input
  * @param {Date} referenceDate - today or current view date for proximity scoring
- * @returns {Array} sorted results with { event, gregDate, score }
+ * @returns {Array} sorted results with { name, gregDate, score }
  */
-export function searchEvents(allEvents, query, referenceDate) {
+export function searchEvents(events, query, referenceDate) {
   if (!query || !query.trim()) return [];
 
   const refTime = referenceDate.getTime();
   const results = [];
 
-  for (const ev of allEvents) {
-    const name = ev.event || '';
-    const score = textScore(name, query);
+  for (const event of events) {
+    const gregDate = eventDate(event);
+    if (!gregDate) continue;
+    const name = eventName(event);
+    const score = textScore(searchableText(event), query);
     if (score > 0) {
-      const daysDiff = Math.abs(ev.gregDate - refTime) / 86400000;
-      // Date proximity bonus: max 10 points, decays over 365 days
+      const daysDiff = Math.abs(gregDate.getTime() - refTime) / 86400000;
       const dateBonus = Math.max(0, 10 - (daysDiff / 365) * 10);
       results.push({
-        ...ev,
+        ...event,
+        gregDate,
         score: score + dateBonus,
         name,
       });

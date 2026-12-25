@@ -5,7 +5,7 @@ tools: [read, search, agent]
 agents: [overview, api, component, store, i18n, test]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.6 Sol", "GPT-5.3-Codex"]
+model: ['GPT-5.6 Sol', 'MAI Code 2']
 ---
 
 # Feature Orchestrator

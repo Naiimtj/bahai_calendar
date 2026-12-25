@@ -44,11 +44,13 @@ private struct BadiMonthWidgetView: View {
                 MonthGrid(rowCount: (leading + totalDays + 6) / 7) { index, diameter in
                     let number = index - leading + 1
                     let inRange = (1...totalDays).contains(number)
+                    let date = Calendar.widgetGregorian.date(byAdding: .day, value: number - 1, to: start) ?? start
                     MonthDayCell(
                         number: inRange ? number : nil,
                         starColor: inRange ? WidgetPalette.starColor(for: eventByDay[number]) : nil,
                         isToday: inRange && number == day.day,
-                        diameter: diameter
+                        diameter: diameter,
+                        isWeekend: inRange && WidgetPalette.isWeekend(date)
                     )
                 }
             }

@@ -65,9 +65,9 @@ is `profile|id|primary model|fallback model` and
 ```text
 <!-- MODEL-SYNC:START -->
 # profile|id|primary model|fallback model
-profile|cheap|GPT-5.6 Luna|GPT-5.3-Codex
-profile|medium|GPT-5.3-Codex|GPT-5.6 Luna
-profile|expensive|GPT-5.6 Sol|GPT-5.3-Codex
+profile|cheap|GPT-5.6 Luna|MAI Code 2
+profile|medium|MAI Code 2|MAI Code 2
+profile|expensive|MAI Code 2|MAI Code 2
 # assignment|relative path|profile
 assignment|agents/api.agent.md|medium
 assignment|agents/component.agent.md|medium

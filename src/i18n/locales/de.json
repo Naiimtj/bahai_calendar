@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "HAPTISCHES FEEDBACK",
     "hapticFeedbackHint": "Spüre eine leichte Vibration beim Scrollen durch die Walzenauswahl.",
     "calendarViewLabel": "KALENDERANSICHT",
-    "densityLabel": "ANZEIGEDICHTE",
+    "densityLabel": "MONATLICHE VISUALISIERUNG",
     "gregorian": "Gregorianisch",
     "mixed": "Gemischt",
     "locationLabel": "STANDARDSTANDORT",
-    "locationHint": "Wird im Fastenabschnitt verwendet, um Sonnenaufgangs- und Sonnenuntergangszeiten anzuzeigen.",
+    "locationHint": "Wird in Kalenderansichten und im Fastenabschnitt verwendet, um Sonnenaufgangs- und Sonnenuntergangszeiten anzuzeigen.",
+    "showSunTimes": "Sonnenaufgang und Sonnenuntergang anzeigen",
     "personalCalendars": "PERSÖNLICHE KALENDER",
     "deviceCalendar": "Gerätekalender",
     "deviceCalendarConfirmGrant": "Zugriff auf Gerätekalender erlauben?",
@@ -169,7 +170,8 @@
     "notificationsBahaiEventsHint": "Du erhältst morgens eine Erinnerung für jeden Bahá'í-Feiertag und jede Veranstaltung.",
     "fastingAlarms": "Fasten-Alarme",
     "fastingAlarmsHint": "Verwalte Sonnenaufgangs- und Sonnenuntergangs-Alarme für das Fasten. Du kannst sie auch auf der Fasten-Seite bearbeiten.",
-    "openFastingAlarms": "Fastenalarme"
+    "openFastingAlarms": "Fastenalarme",
+    "showWeeklyView": "Wochenansicht"
   },
   "calendar": {
     "today": "Heute",
@@ -194,11 +196,27 @@
     "confirmDelete": "Möchtest du diesen Termin wirklich löschen?",
     "alert": "Alarm",
     "location": "Ort",
+    "videoCall": "Videoanruf",
+    "joinVideoCall": "Beitreten",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "In Apple Karten öffnen",
     "openInGoogleMaps": "In Google Maps öffnen",
     "mapAttribution": "© OpenStreetMap-Mitwirkende",
     "none": "Keine",
     "visualization": "Kalenderansicht",
+    "viewMonth": "Monatsansicht",
+    "viewWeek": "Wochenansicht",
+    "viewDay": "Tag",
+    "viewThreeDays": "3 Tage",
+    "monthCompact": "Kompakter Monat",
+    "monthDetailed": "Detaillierter Monat",
+    "eventDayOfTotal": "Tag {{day}} von {{total}}",
     "previous": "Zurück",
     "next": "Weiter",
     "editEvent": "Ereignis bearbeiten"
@@ -303,6 +321,14 @@
   },
   "offline": {
     "banner": "Keine Internetverbindung. Einige Funktionen sind möglicherweise nicht verfügbar."
+  },
+  "syncPrompt": {
+    "title": "Kalender und Erinnerungen",
+    "message": "Zeige deine Apple-Kalendertermine und Erinnerungen neben den Bahá'í-Daten an und füge neue direkt in der App hinzu.",
+    "continue": "Weiter",
+    "hint": "Als Nächstes fragt iOS nach deiner Erlaubnis. Du kannst das jederzeit in den Einstellungen ändern.",
+    "chooseTitle": "Wähle deine Kalender",
+    "chooseHint": "Wähle, welche Kalender neben den Bahá'í-Daten erscheinen und wo neue Termine gespeichert werden. Du kannst das jederzeit in den Einstellungen ändern."
   },
   "privacy": {
     "title": "Datenschutzrichtlinie",

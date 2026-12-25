@@ -106,6 +106,8 @@ vi.mock('../services/mapPreview', () => ({
 
 vi.mock('../native/bahaiCalendarNative', () => ({
   CapacitorCalendar: {},
+  EventSpan: { THIS_EVENT: 'thisEvent', FUTURE_EVENTS: 'futureEvents' },
+  EventAvailability: { BUSY: 'busy', FREE: 'free', TENTATIVE: 'tentative' },
 }));
 
 vi.mock('../services/calendarSync', () => ({
@@ -117,11 +119,15 @@ vi.mock('../services/calendarSync', () => ({
   supportsNativeReminders: vi.fn(() => false),
 }));
 
-vi.mock('../services/personalCalendar', () => ({
-  colorForIndex: () => '#3b82f6',
-  getReminderLists: vi.fn(async () => []),
-  stableColorIndex: () => 0,
-}));
+vi.mock('../services/personalCalendar', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    colorForIndex: () => '#3b82f6',
+    getReminderLists: vi.fn(async () => []),
+    stableColorIndex: () => 0,
+  };
+});
 
 vi.mock('../services/geocodingApi', () => ({
   searchEventLocations: vi.fn(async () => []),
@@ -303,6 +309,117 @@ describe('EventDetailModal', () => {
 
     expect(html).toContain('>calendar.details<');
     expect(html).toContain('href="https://zoom.us/j/1"');
+  });
+
+  it('renders a video-call location section from zoom url when raw location is empty', () => {
+    const html = renderModal({
+      event: makeEvent(
+        {},
+        {
+          location: '',
+          notes: '',
+          url: 'https://us02web.zoom.us/j/123456789',
+        },
+      ),
+    });
+
+    expect(html).toContain('>calendar.location<');
+    expect(html).toContain('>calendar.videoCall<');
+    expect(html).toContain('>calendar.joinVideoCall<');
+    expect(html).toContain('href="https://us02web.zoom.us/j/123456789"');
+  });
+
+  it('detects a video call from notes text when location and url are empty', () => {
+    const html = renderModal({
+      event: makeEvent(
+        {},
+        {
+          location: '',
+          url: '',
+          notes:
+            'Agenda: review. Join at https://teams.microsoft.com/l/meetup-join/19%3Aabc.',
+        },
+      ),
+    });
+
+    expect(html).toContain('>calendar.location<');
+    expect(html).toContain('>calendar.videoCall<');
+    expect(html).toContain('>calendar.joinVideoCall<');
+    expect(html).toContain(
+      'href="https://teams.microsoft.com/l/meetup-join/19%3Aabc"',
+    );
+  });
+
+  it('treats video-call links embedded in location text as meeting links and skips maps', () => {
+    const html = renderModal({
+      event: makeEvent(
+        {},
+        {
+          location:
+            'Remote standup: https://us02web.zoom.us/j/111222333?pwd=xyz',
+          notes: '',
+          url: '',
+        },
+      ),
+    });
+
+    expect(html).toContain('>calendar.videoCall<');
+    expect(html).toContain('>calendar.joinVideoCall<');
+    expect(html).not.toContain('calendar.openInGoogleMaps');
+    expect(html).not.toContain('calendar.openInAppleMaps');
+    expect(html).toContain(
+      'href="https://us02web.zoom.us/j/111222333?pwd=xyz"',
+    );
+  });
+
+  it('renders both maps and join video call when location is physical and url is a meeting link', () => {
+    const html = renderModal({
+      event: makeEvent(
+        { location: 'Hospital Rey Juan Carlos, Calle Gladiolo, s/n, Móstoles' },
+        {
+          location: 'Hospital Rey Juan Carlos, Calle Gladiolo, s/n, Móstoles',
+          notes: '',
+          url: 'https://meet.google.com/abc-defg-hij',
+        },
+      ),
+    });
+
+    expect(html).toContain('calendar.openInAppleMaps');
+    expect(html).toContain('>calendar.videoCall<');
+    expect(html).toContain('>calendar.joinVideoCall<');
+    expect(html).toContain('href="https://meet.google.com/abc-defg-hij"');
+  });
+
+  it('keeps ordinary https details links without rendering video-call controls', () => {
+    const html = renderModal({
+      event: makeEvent(
+        {},
+        { location: '', notes: '', url: 'https://example.com/event' },
+      ),
+    });
+
+    expect(html).toContain('>calendar.details<');
+    expect(html).toContain('href="https://example.com/event"');
+    expect(html).not.toContain('>calendar.videoCall<');
+    expect(html).not.toContain('>calendar.joinVideoCall<');
+  });
+
+  it('does not render video-call controls for spoofed meeting domains', () => {
+    const html = renderModal({
+      event: makeEvent(
+        {},
+        {
+          location: '',
+          notes: '',
+          url: 'https://zoom.us.evil.example/j/123456789',
+        },
+      ),
+    });
+
+    expect(html).toContain('>calendar.details<');
+    expect(html).toContain('href="https://zoom.us.evil.example/j/123456789"');
+    expect(html).not.toContain('>calendar.videoCall<');
+    expect(html).not.toContain('>calendar.joinVideoCall<');
   });
 
   it('renders non-http schemes as plain text without link href', () => {

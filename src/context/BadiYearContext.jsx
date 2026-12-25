@@ -7,7 +7,10 @@ import {
   useMemo,
 } from 'react';
 import { fetchBadiYear } from '../services/badiApi';
-import { isWorkSuspendedHolyDay } from '../lib/badiCalendar';
+import {
+  isDateInRidvanPeriod,
+  isWorkSuspendedHolyDay,
+} from '../lib/badiCalendar';
 import { useSettings } from './SettingsContext';
 
 const BadiYearContext = createContext(null);
@@ -227,17 +230,7 @@ export function BadiYearProvider({ children }) {
 
   // Check if date is in Riḍván period
   const isRidvanPeriod = useCallback(
-    (date) => {
-      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      // Find 1st day of Riḍván in events
-      const ridvan1 = allEvents.find(
-        (ev) => ev.badi_month === 2 && ev.badi_day === 13,
-      );
-      if (!ridvan1) return false;
-      const end = new Date(ridvan1.gregDate);
-      end.setDate(end.getDate() + 11);
-      return d >= ridvan1.gregDate && d <= end;
-    },
+    (date) => isDateInRidvanPeriod(date, allEvents),
     [allEvents],
   );
 

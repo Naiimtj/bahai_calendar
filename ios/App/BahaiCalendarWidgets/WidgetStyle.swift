@@ -9,6 +9,11 @@ enum WidgetPalette {
     static let today = Color.red
     static let separator = Color.secondary.opacity(0.25)
 
+    static func isWeekend(_ date: Date) -> Bool {
+        let weekday = Calendar.widgetGregorian.component(.weekday, from: date)
+        return weekday == 1 || weekday == 7
+    }
+
     static func color(for event: WidgetSnapshot.Event) -> Color {
         switch event.kind {
         case "holyDay":
@@ -112,6 +117,10 @@ enum WidgetFormat {
         return formatter.string(from: date)
     }
 
+    static func compactBadiDate(monthName: String, day: Int) -> String {
+        "\(monthName.prefix(3)) \(day)"
+    }
+
     static func badiMonthTitle(name: String, meaning: String) -> AttributedString {
         var title = AttributedString(name)
         title.foregroundColor = WidgetPalette.accent
@@ -148,11 +157,24 @@ struct MonthGrid<Cell: View>: View {
     }
 }
 
+struct WidgetWeekendShade: View {
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        let shade = renderingMode == .fullColor
+            ? Color.black.opacity(0.055)
+            : Color.primary.opacity(0.05)
+        Rectangle().fill(shade)
+    }
+}
+
 struct MonthDayCell: View {
     let number: Int?
     let starColor: Color?
     let isToday: Bool
     let diameter: CGFloat
+    var isWeekend = false
+    var secondaryText: String? = nil
 
     var body: some View {
         ZStack {
@@ -163,18 +185,33 @@ struct MonthDayCell: View {
                         .frame(width: diameter + 3, height: diameter + 3)
                         .offset(x: -1)
                 }
-                let label = Text(verbatim: String(number))
-                    .font(.system(size: min(11, max(9, diameter * 0.66)), weight: isToday ? .bold : .regular, design: .rounded))
-                    .monospacedDigit()
-                    .frame(width: diameter, height: diameter, alignment: .center)
-                if isToday {
-                    label
-                        .todayBadge(Circle())
-                } else {
-                    label
-                        .foregroundStyle(.primary)
-                        .offset(x: starColor == nil ? 0 : -1)
+                VStack(spacing: -1) {
+                    let label = Text(verbatim: String(number))
+                        .font(.system(size: min(11, max(9, diameter * 0.66)), weight: isToday ? .bold : .regular, design: .rounded))
+                        .monospacedDigit()
+                        .frame(width: diameter, height: secondaryText == nil ? diameter : diameter - 5, alignment: .center)
+                    if isToday {
+                        label
+                            .todayBadge(Circle())
+                    } else {
+                        label
+                            .foregroundStyle(.primary)
+                            .offset(x: starColor == nil ? 0 : -1)
+                    }
+                    if let secondaryText {
+                        Text(verbatim: secondaryText)
+                            .font(.system(size: 5.5, weight: .medium, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundStyle(WidgetPalette.accent)
+                            .frame(maxWidth: diameter + 4)
+                    }
                 }
+            }
+        }
+        .background {
+            if isWeekend {
+                WidgetWeekendShade()
             }
         }
     }

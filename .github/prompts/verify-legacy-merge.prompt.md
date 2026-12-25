@@ -3,7 +3,7 @@ description: 'Exhaustive verification that .github-old/ was completely absorbed 
 name: 'verify-legacy-merge'
 tools: [read, search]
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # `/verify-legacy-merge` — Legacy Merge Verification Protocol
@@ -86,14 +86,14 @@ For each file flagged `⚠️ VERIFY`:
 
 Check ALL files that were template-generated:
 
-| File                      | Should contain RDCP-specific data          | Verification                                       |
-| ------------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `copilot-instructions.md` | Project: bahai-calendar, Framework: React 19 + Vite 6, etc. | Search for [TODO] → should be 0 in Project Profile |
-| `agents/store.agent.md`   | React Context provider pattern                | Search for "legacy shared-state helper" → should be 0       |
-| `agents/test.agent.md`    | Vitest 4 + Node environment               | Search for "Vitest" → should be 0                  |
-| `agents/api.agent.md`     | RDCP backend URLs                          | Search for [TODO] in API URLs → should be 0        |
-| `ROUTER.md`               | Actual model names                         | Search for [TODO] in model column → should be 0    |
-| `TOOLS.md`                | File scopes, task commands                 | Search for [TODO] → should be 0 in all tables      |
+| File                      | Should contain RDCP-specific data                           | Verification                                          |
+| ------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |
+| `copilot-instructions.md` | Project: bahai-calendar, Framework: React 19 + Vite 6, etc. | Search for [TODO] → should be 0 in Project Profile    |
+| `agents/store.agent.md`   | React Context provider pattern                              | Search for "legacy shared-state helper" → should be 0 |
+| `agents/test.agent.md`    | Vitest 4 + Node environment                                 | Search for "Vitest" → should be 0                     |
+| `agents/api.agent.md`     | RDCP backend URLs                                           | Search for [TODO] in API URLs → should be 0           |
+| `ROUTER.md`               | Actual model names                                          | Search for [TODO] in model column → should be 0       |
+| `TOOLS.md`                | File scopes, task commands                                  | Search for [TODO] → should be 0 in all tables         |
 
 **Fail criteria:** ANY [TODO] in a filled section = incomplete adaptation.
 

@@ -2,9 +2,17 @@
 <resources>
     <string name="widget_badi_date">Badíʿ-Datum</string>
     <string name="widget_gregorian_date">Gregorianisches Datum</string>
+    <string name="widget_mixed_date">Gemischtes Datum</string>
     <string name="widget_badi_month">Badíʿ-Monat</string>
     <string name="widget_gregorian_month">Gregorianischer Monat</string>
-    <string name="widget_four_weeks">Vier Wochen</string>
+    <string name="widget_mixed_month">Gemischter Monat</string>
+    <string name="widget_gregorian_four_weeks">Vier gregorianische Wochen</string>
+    <string name="widget_badi_four_weeks">Vier Badíʿ-Wochen</string>
+    <string name="widget_four_weeks">Vier gemischte Wochen</string>
     <string name="widget_full_gregorian_month">Ganzer gregorianischer Monat</string>
     <string name="widget_full_badi_month">Ganzer Badíʿ-Monat</string>
+    <string name="widget_full_mixed_month">Ganzer gemischter Monat</string>
+    <string name="widget_date_description">Das heutige Datum mit Terminen und Erinnerungen.</string>
+    <string name="widget_month_description">Kompakter Kalender mit Heiligen Tagen und Festen.</string>
+    <string name="widget_calendar_description">Großer Kalender mit Terminen, Erinnerungen, Heiligen Tagen und Festen.</string>
 </resources>

@@ -4,7 +4,7 @@ name: 'update-github'
 argument-hint: 'Optional file path or glob. When omitted, analyze every staged and unstaged change reported by git status against HEAD.'
 tools: [read, search, edit, execute]
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # /update-github - Synchronize .github Before a Commit

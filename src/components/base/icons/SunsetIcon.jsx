@@ -22,14 +22,13 @@ const SunsetIcon = ({
       className={className}
       {...props}
     >
-      <path d="M12 2v3" />
-      <path d="M5.22 6.22l1.42 1.42" />
-      <path d="M17.36 7.64l1.42-1.42" />
-      <path d="M2 13h3" />
-      <path d="M19 13h3" />
-      <path d="M5 17.5a7 7 0 0 1 14 0" />
-      <line x1="2" y1="17.5" x2="22" y2="17.5" />
-      <path d="M8 19l4 5 4-5" />
+      <path d="M12 2v6" />
+      <path d="m8.5 4.5 3.5 3.5 3.5-3.5" />
+      <path d="m4.5 9.5 2 2" />
+      <path d="m19.5 9.5-2 2" />
+      <path d="M7 16a5 5 0 0 1 10 0z" fill={color} stroke="none" />
+      <path d="M2 15h3M19 15h3" />
+      <path d="M2 18h20M5 22h14" />
     </svg>
   );
 };

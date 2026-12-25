@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettings } from '../context/SettingsContext';
 import { useBadiYear } from '../context/BadiYearContext';
 import { usePersonalEvents } from '../context/PersonalEventsContext';
+import { useCalendarSunTimes } from '../hooks/useFastingSunTimes';
 import YearView from './YearView';
 import BadiYearView from './BadiYearView';
 import CalendarHeader from './CalendarHeader';
@@ -13,10 +14,12 @@ import WeekEventLanes from './WeekEventLanes';
 import SelectedDayEvents from './SelectedDayEvents';
 import {
   getMonthName,
+  getMonthInfo,
   getGregorianMonthName,
   formatBadiSecondaryDate,
   reorderWeekdays,
   getFirstDayColumn,
+  getAgendaDates,
 } from '../lib/badiDate';
 import BaseSpinner from './base/BaseSpinner';
 import { BaseIcon } from './base';
@@ -25,6 +28,47 @@ const MAX_DOTS = 6;
 
 function getDaysInMonth(year, month) {
   return new Date(year, month + 1, 0).getDate();
+}
+
+function formatAgendaRange(startDate, endDate, lang) {
+  const locale = lang === 'fa' ? 'fa-u-ca-gregory' : lang;
+  const monthDay = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+  });
+  if (startDate.getTime() === endDate.getTime()) {
+    return monthDay.format(startDate);
+  }
+  const sameYear = startDate.getFullYear() === endDate.getFullYear();
+  const endMonthDay = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+  return `${monthDay.format(startDate)} - ${endMonthDay.format(endDate)}`;
+}
+
+function formatBadiWeekMonthRange(startBadi, endBadi, dayFormatter) {
+  const startMonthName = getMonthInfo(startBadi?.month)?.ar;
+  const endMonthName = getMonthInfo(endBadi?.month)?.ar;
+  if (
+    !startMonthName ||
+    !endMonthName ||
+    typeof startBadi?.day !== 'number' ||
+    typeof endBadi?.day !== 'number'
+  ) {
+    return '';
+  }
+
+  if (
+    startBadi.year === endBadi.year &&
+    startBadi.month === endBadi.month &&
+    startBadi.day === endBadi.day
+  ) {
+    return `${startMonthName} ${dayFormatter.format(startBadi.day)}`;
+  }
+
+  return `${startMonthName} ${dayFormatter.format(startBadi.day)} - ${endMonthName} ${dayFormatter.format(endBadi.day)}`;
 }
 
 function buildMonthWeeks(
@@ -62,6 +106,41 @@ function buildMonthWeeks(
     rows.push({ weekNum, cells: row });
   }
   return rows;
+}
+
+function buildAgendaData(
+  anchorDate,
+  weekStart,
+  dayCount,
+  today,
+  { gregorianToBadi, getHolyDayForDate, isRidvanPeriod },
+) {
+  const dates = getAgendaDates(anchorDate, weekStart, dayCount);
+  const cells = dates.map((date) => {
+    const badi = gregorianToBadi(date);
+    const holyDay = getHolyDayForDate(date);
+    const ridvan = isRidvanPeriod(date);
+    const isToday =
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear();
+    return {
+      day: date.getDate(),
+      date,
+      badi,
+      holyDay,
+      ridvan,
+      isToday,
+    };
+  });
+  const startDate = dates[0];
+  const endDate = dates[dates.length - 1];
+  return {
+    weekNum: getWeekNumber(startDate),
+    startDate,
+    endDate,
+    cells,
+  };
 }
 
 const GRID_START_CLASSES = [
@@ -124,7 +203,13 @@ export default function MixedCalendar({
   selectedDate,
   onSelectDate,
 }) {
-  const { settings, lang, effectiveToday } = useSettings();
+  const {
+    settings,
+    lang,
+    effectiveToday,
+    calendarPeriod: period,
+    agendaDayCount,
+  } = useSettings();
   const { t } = useTranslation();
   const {
     gregorianToBadi,
@@ -142,6 +227,8 @@ export default function MixedCalendar({
   const today = effectiveToday;
   const [userYear, setUserYear] = useState(null);
   const [userMonth, setUserMonth] = useState(null);
+  const [weekAnchorDate, setWeekAnchorDate] = useState(selectedDate || today);
+  const [weekDateSelected, setWeekDateSelected] = useState(false);
   const viewYear = userYear ?? today.getFullYear();
   const viewMonth = userMonth ?? today.getMonth();
   const [showYear, setShowYear] = useState(false);
@@ -176,8 +263,20 @@ export default function MixedCalendar({
   const goToday = () => {
     setUserYear(null);
     setUserMonth(null);
+    setWeekAnchorDate(today);
+    setWeekDateSelected(false);
     onSelectDate(today);
   };
+
+  useEffect(() => {
+    if (!selectedDate) return;
+    setWeekAnchorDate(selectedDate);
+  }, [selectedDate]);
+
+  useEffect(() => {
+    if (period === 'month' || selectedDate || weekDateSelected) return;
+    setWeekAnchorDate(new Date(viewYear, viewMonth, 1));
+  }, [period, selectedDate, weekDateSelected, viewYear, viewMonth]);
 
   const monthApi = useMemo(
     () => ({ gregorianToBadi, getHolyDayForDate, isRidvanPeriod }),
@@ -190,8 +289,58 @@ export default function MixedCalendar({
     [viewYear, viewMonth, settings.weekStart, today, monthApi],
   );
 
+  const agendaData = useMemo(
+    () =>
+      buildAgendaData(
+        weekAnchorDate || selectedDate || today,
+        settings.weekStart,
+        agendaDayCount || 7,
+        today,
+        monthApi,
+      ),
+    [
+      weekAnchorDate,
+      selectedDate,
+      settings.weekStart,
+      agendaDayCount,
+      today,
+      monthApi,
+    ],
+  );
+
+  const isAgenda = period !== 'month';
+  const agendaStep = agendaDayCount || 7;
+  const agendaStartDate = agendaData.startDate;
+  const agendaEndDate = agendaData.endDate;
+
   // Bahá'í year for the middle of the viewed month
   const midMonthBadi = gregorianToBadi(new Date(viewYear, viewMonth, 15));
+  const headerMonthName = isAgenda
+    ? formatAgendaRange(agendaStartDate, agendaEndDate, lang)
+    : monthName;
+  const headerYearLabel = isAgenda
+    ? agendaStartDate.getFullYear() === agendaEndDate.getFullYear()
+      ? String(agendaStartDate.getFullYear())
+      : `${agendaStartDate.getFullYear()} - ${agendaEndDate.getFullYear()}`
+    : String(viewYear);
+  const weekBadiDayNumberFormatter = useMemo(
+    () => new Intl.NumberFormat(lang),
+    [lang],
+  );
+  const headerCenterLabel = isAgenda
+    ? formatBadiWeekMonthRange(
+        agendaData.cells[0]?.badi,
+        agendaData.cells[agendaData.cells.length - 1]?.badi,
+        weekBadiDayNumberFormatter,
+      )
+    : midMonthBadi
+      ? `${midMonthBadi.year} B.E.`
+      : '';
+  const getWeekDaySecondaryLabel = useMemo(
+    () => (cell) =>
+      cell?.badi ? `(${weekBadiDayNumberFormatter.format(cell.badi.day)})` : '',
+    [weekBadiDayNumberFormatter],
+  );
 
   // Gather events for a single cell (used by detalles)
   const getCellEvents = (cell) => {
@@ -201,12 +350,23 @@ export default function MixedCalendar({
       evs.push({
         color: 'bg-gold-500',
         name: cell.holyDay[lang] || cell.holyDay.en,
+        suspend: cell.holyDay.suspend,
+        desc: cell.holyDay.desc || '',
+        time_note: cell.holyDay.time_note || '',
+        url: cell.holyDay.url || '',
+        gregDate: cell.date,
       });
     }
     if (cell.ridvan && !cell.holyDay) {
+      const ridvanEvent = allEvents.find(
+        (event) => event.badi_month === 2 && event.badi_day === 13,
+      );
       evs.push({
         color: 'bg-primary',
         name: 'Riḍván',
+        desc: ridvanEvent?.desc || '',
+        url: ridvanEvent?.url || '',
+        gregDate: cell.date,
       });
     }
     const isMonthStart =
@@ -215,11 +375,19 @@ export default function MixedCalendar({
       cell.badi.month >= 1 &&
       cell.badi.month <= 19;
     if (isMonthStart) {
+      const feast = allMonthStarts.find(
+        (entry) =>
+          entry.badiMonth === cell.badi.month &&
+          entry.start.getTime() === cell.date.getTime(),
+      );
       evs.push({
         color: 'bg-blue-400',
         name: t('calendar.feastShort', {
           name: getMonthName(cell.badi.month, 'ar'),
         }),
+        desc: feast?.desc || '',
+        time_note: feast?.info || '',
+        gregDate: cell.date,
       });
     }
     evs.push(...eventsForDate(cell.date));
@@ -290,9 +458,39 @@ export default function MixedCalendar({
     : 'grid-cols-7';
 
   const handleSelectDate = (date) => {
+    setWeekDateSelected(true);
+    if (isAgenda) setWeekAnchorDate(date);
     onSelectDate((prev) =>
       prev?.getTime() === date.getTime() && density !== 'lista' ? null : date,
     );
+  };
+
+  const handlePrev = () => {
+    if (!isAgenda) {
+      prevMonth();
+      return;
+    }
+    setWeekDateSelected(false);
+    setWeekAnchorDate((prev) => {
+      const base = prev || selectedDate || today;
+      const next = new Date(base);
+      next.setDate(next.getDate() - agendaStep);
+      return next;
+    });
+  };
+
+  const handleNext = () => {
+    if (!isAgenda) {
+      nextMonth();
+      return;
+    }
+    setWeekDateSelected(false);
+    setWeekAnchorDate((prev) => {
+      const base = prev || selectedDate || today;
+      const next = new Date(base);
+      next.setDate(next.getDate() + agendaStep);
+      return next;
+    });
   };
 
   const renderWeeks = (monthWeeks) =>
@@ -384,13 +582,14 @@ export default function MixedCalendar({
               const starIconColor = cell.isToday
                 ? starIconColorHolyday + ' z-10'
                 : starIconColorHolyday + ' opacity-50';
-              const baseBackgroundColor = cell.isToday
+              const hasStar = cell.holyDay || cell.ridvan || isMonthStart;
+              const todayBackground = cell.isToday
                 ? ' bg-red-500 text-white'
                 : '';
               const backgroundColor =
-                cell.isToday && isMonthStart
-                  ? ' border border-red-500 text-white'
-                  : baseBackgroundColor;
+                cell.isToday && hasStar
+                  ? ' text-white after:absolute after:-inset-2 after:m-auto after:h-[33px] after:w-[33px] after:rounded-full after:border after:border-red-500'
+                  : todayBackground;
               return (
                 <button
                   key={cell.day}
@@ -498,6 +697,46 @@ export default function MixedCalendar({
     );
   };
 
+  const renderAgenda = (offset) => {
+    const shiftedAnchor = new Date(agendaData.startDate);
+    shiftedAnchor.setDate(shiftedAnchor.getDate() + offset * agendaStep);
+    const pageData =
+      offset === 0
+        ? agendaData
+        : buildAgendaData(
+            shiftedAnchor,
+            settings.weekStart,
+            agendaDayCount || 7,
+            today,
+            monthApi,
+          );
+
+    return (
+      <WeekEventLanes
+        view="agenda"
+        cells={pageData.cells}
+        getCellEvents={getCellEvents}
+        getCellDate={(cell) => cell.date}
+        weekdayLabelMode="mixed"
+        getDaySecondaryLabel={getWeekDaySecondaryLabel}
+        onColumnClick={(cell) => handleSelectDate(cell.date)}
+      />
+    );
+  };
+
+  const { selectedSunTimes } = useCalendarSunTimes({
+    startDate:
+      period === 'month'
+        ? new Date(viewYear, viewMonth, 1)
+        : agendaData.startDate,
+    endDate:
+      period === 'month'
+        ? new Date(viewYear, viewMonth + 1, 0)
+        : agendaData.endDate,
+    selectedDate,
+    enabled: settings.showSunTimes !== false && !showYear && loading === false,
+  });
+
   if (loading)
     return (
       <div className="flex-1 flex items-center justify-center">
@@ -540,19 +779,21 @@ export default function MixedCalendar({
   return (
     <div className="relative flex flex-col h-full">
       <CalendarHeader
-        yearLabel={String(viewYear)}
-        monthName={monthName}
-        centerLabel={midMonthBadi ? `${midMonthBadi.year} B.E.` : ''}
+        yearLabel={headerYearLabel}
+        monthName={headerMonthName}
+        centerLabel={headerCenterLabel}
         onYearClick={() => setShowYear(true)}
-        onPrev={prevMonth}
-        onNext={nextMonth}
+        onPrev={handlePrev}
+        onNext={handleNext}
         showSearch={showSearch}
         onToggleSearch={() => setShowSearch((v) => !v)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onMenuClick={onMenuClick}
         selectedDate={selectedDate}
+        sunTimes={isAgenda ? selectedSunTimes : null}
         onSelectDate={(date) => {
+          setWeekAnchorDate(date);
           setUserYear(date.getFullYear());
           setUserMonth(date.getMonth());
           onSelectDate(date);
@@ -560,32 +801,48 @@ export default function MixedCalendar({
       />
 
       {/* Weekday headers */}
-      <div className={`grid ${gridCols} px-2`}>
-        {showWeekNums && <div />}
-        {headers.map((h, i) => (
-          <div
-            key={i}
-            className="text-center text-xs font-medium text-gray-500 py-1"
-          >
-            {h}
-          </div>
-        ))}
-      </div>
+      {!isAgenda && (
+        <div className={`grid ${gridCols} px-2`}>
+          {showWeekNums && <div />}
+          {headers.map((h, i) => (
+            <div
+              key={i}
+              className="text-center text-xs font-medium text-gray-500 py-1"
+            >
+              {h}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Day grid inside touch month pager */}
-      <div className="flex-1 md:pb-20">
-        <MonthPager
-          pageKey={`${viewYear}-${viewMonth}`}
-          renderMonth={renderMonth}
-          onPrev={prevMonth}
-          onNext={nextMonth}
-        />
+      <div className="flex-1 ">
+        {isAgenda ? (
+          <MonthPager
+            pageKey={agendaData.startDate.toISOString()}
+            renderMonth={renderAgenda}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            mobileOnly
+          />
+        ) : (
+          <MonthPager
+            pageKey={`${viewYear}-${viewMonth}`}
+            renderMonth={renderMonth}
+            onPrev={prevMonth}
+            onNext={nextMonth}
+          />
+        )}
         {/* Selected day info */}
-        {selectedDate &&
+        {!isAgenda &&
+          selectedDate &&
           (density === 'lista' || selectedEvents.length >= 0) && (
             <SelectedDayEvents
               events={selectedEvents}
-              density={density}
+              selectedDate={selectedDate}
+              badiDate={gregorianToBadi(selectedDate || today)}
+              calendarMode="mixed"
+              sunTimes={selectedSunTimes}
               className="mt-4"
             />
           )}

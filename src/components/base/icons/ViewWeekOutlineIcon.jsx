@@ -14,12 +14,18 @@ const ViewWeekOutlineIcon = ({
       width={iconSize}
       height={iconSize}
       viewBox="0 0 24 24"
-      fill={color}
+      fill="none"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
       {...props}
     >
-    <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4M9 3v18M15 3v18" />
-  </svg>
+      <path d="M3 4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4z" />
+      <path d="M9 3v18" />
+      <path d="M15 3v18" />
+    </svg>
   );
 };
 export default ViewWeekOutlineIcon;

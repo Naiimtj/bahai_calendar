@@ -136,11 +136,12 @@
     "hapticFeedbackLabel": "بازخورد لمسی",
     "hapticFeedbackHint": "هنگام پیمایش در انتخابگرهای چرخی، لرزش ملایمی احساس خواهید کرد.",
     "calendarViewLabel": "نمای تقویم",
-    "densityLabel": "تراکم نمایش",
+    "densityLabel": "نمایش ماهانه",
     "gregorian": "میلادی",
     "mixed": "ترکیبی",
     "locationLabel": "موقعیت پیش‌فرض",
-    "locationHint": "در بخش روزه برای نمایش اوقات طلوع و غروب آفتاب استفاده می‌شود.",
+    "locationHint": "در نمای‌های تقویم و بخش روزه برای نمایش اوقات طلوع و غروب آفتاب استفاده می‌شود.",
+    "showSunTimes": "نمایش طلوع و غروب آفتاب",
     "personalCalendars": "تقویم های شخصی",
     "deviceCalendar": "تقویم دستگاه",
     "deviceCalendarConfirmGrant": "آیا می‌خواهید دسترسی به تقویم‌های دستگاه را فعال کنید؟",
@@ -170,7 +171,8 @@
     "notificationSettings": "اعلان‌ها",
     "fastingAlarms": "زنگ‌های روزه",
     "fastingAlarmsHint": "زنگ‌های طلوع و غروب آفتاب روزه را مدیریت کنید. می‌توانید این‌ها را از صفحه روزه نیز ویرایش کنید.",
-    "openFastingAlarms": "آلارم های روزه داری"
+    "openFastingAlarms": "آلارم های روزه داری",
+    "showWeeklyView": "نمای هفتگی"
   },
   "calendar": {
     "today": "امروز",
@@ -195,11 +197,27 @@
     "confirmDelete": "آیا مطمئن هستید که می‌خواهید این رویداد را حذف کنید؟",
     "alert": "هشدار",
     "location": "موقعیت",
+    "videoCall": "تماس ویدیویی",
+    "joinVideoCall": "پیوستن",
+    "videoCallProviders": {
+      "zoom": "Zoom",
+      "googleMeet": "Google Meet",
+      "teams": "Microsoft Teams",
+      "webex": "Webex",
+      "faceTime": "FaceTime"
+    },
     "openInAppleMaps": "باز کردن در Apple Maps",
     "openInGoogleMaps": "باز کردن در Google Maps",
     "mapAttribution": "© مشارکت‌کنندگان OpenStreetMap",
     "none": "هیچ",
     "visualization": "نمایندگی تقویم",
+    "viewMonth": "نمای ماهانه",
+    "viewWeek": "نمای هفتگی",
+    "viewDay": "روز",
+    "viewThreeDays": "۳ روز",
+    "monthCompact": "ماه فشرده",
+    "monthDetailed": "ماه با جزئیات",
+    "eventDayOfTotal": "روز {{day}} از {{total}}",
     "previous": "قبلی",
     "next": "بعدی",
     "editEvent": "ویرایش رویداد"
@@ -311,6 +329,14 @@
   },
   "offline": {
     "banner": "بدون اتصال به اینترنت. برخی قابلیت‌ها ممکن است ناموجود باشند."
+  },
+  "syncPrompt": {
+    "title": "تقویم و یادآوری‌ها",
+    "message": "رویدادهای تقویم و یادآوری‌های اپل را در کنار تاریخ‌های بهائی ببینید و از داخل برنامه رویداد جدید اضافه کنید.",
+    "continue": "ادامه",
+    "hint": "در ادامه iOS از شما اجازه می‌خواهد. هر زمان می‌توانید این را در تنظیمات تغییر دهید.",
+    "chooseTitle": "تقویم‌های خود را انتخاب کنید",
+    "chooseHint": "انتخاب کنید کدام تقویم‌ها کنار تاریخ‌های بهائی نمایش داده شوند و رویدادهای جدید در کدام تقویم ذخیره شوند. هر زمان می‌توانید این را در تنظیمات تغییر دهید."
   },
   "privacy": {
     "title": "سیاست حریم خصوصی",

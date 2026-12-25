@@ -92,12 +92,12 @@
     "widget.gregorianDate.description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اعرض تاريخ اليوم مع التاريخ البديع." } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt das heutige Datum mit dem Badí'-Datum." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "See today's date with its Badí' date." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Consulta la fecha de hoy junto a su fecha Badí'." } },
-        "fa" : { "stringUnit" : { "state" : "translated", "value" : "تاریخ امروز را همراه با تاریخ بدیع ببینید." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consultez la date du jour avec sa date Badí'." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اعرض تاريخ اليوم الميلادي." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt das heutige gregorianische Datum." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "See today's Gregorian date." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Consulta la fecha gregoriana de hoy." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "تاریخ میلادی امروز را ببینید." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consultez la date grégorienne du jour." } }
       }
     },
     "widget.gregorianDate.name" : {
@@ -136,23 +136,23 @@
     "widget.fourWeeks.description" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعرض الأسابيع الأربعة القادمة مع الأيام المقدسة والأعياد وأحداثك." } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die nächsten vier Wochen mit Heiligen Tagen, Festen und deinen Terminen." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the next four weeks with Holy Days, Feasts and your events." } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra las próximas cuatro semanas con Días Sagrados, Fiestas y tus eventos." } },
-        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفتهٔ آینده را با ایام مقدس، جشن‌ها و رویدادهای شما نشان می‌دهد." } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche les quatre prochaines semaines avec les Jours saints, les Fêtes et vos événements." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعرض الأسابيع الأربعة الميلادية القادمة مع تواريخ بديع مختصرة والأيام المقدسة والأعياد وأحداثك." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die nächsten vier gregorianischen Wochen mit kurzen Badí'-Daten, Heiligen Tagen, Festen und deinen Terminen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the next four Gregorian weeks with compact Badí' dates, Holy Days, Feasts and your events." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra las próximas cuatro semanas gregorianas con fechas Badí' abreviadas, Días Sagrados, Fiestas y tus eventos." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفتهٔ میلادی آینده را با تاریخ‌های کوتاه بدیع، ایام مقدس، جشن‌ها و رویدادهای شما نشان می‌دهد." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche les quatre prochaines semaines grégoriennes avec les dates Badí' abrégées, les Jours saints, les Fêtes et vos événements." } }
       }
     },
     "widget.fourWeeks.name" : {
       "extractionState" : "manual",
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أربعة أسابيع" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vier Wochen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Four Weeks" } },
-        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cuatro semanas" } },
-        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفته" } },
-        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quatre semaines" } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أربعة أسابيع مختلطة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vier gemischte Wochen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed Four Weeks" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cuatro semanas mixtas" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفته ترکیبی" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quatre semaines mixtes" } }
       }
     },
     "widget.month.description" : {
@@ -175,6 +175,116 @@
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Mes Badí'" } },
         "fa" : { "stringUnit" : { "state" : "translated", "value" : "ماه بدیع" } },
         "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mois Badí'" } }
+      }
+    },
+    "widget.mixedDate.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اعرض تاريخ اليوم الميلادي مع التاريخ البديع المختصر." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt das heutige gregorianische Datum mit einem kurzen Badí'-Datum." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "See today's Gregorian date with a compact Badí' date." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Consulta la fecha gregoriana de hoy con una fecha Badí' abreviada." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "تاریخ میلادی امروز را همراه با تاریخ کوتاه بدیع ببینید." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Consultez la date grégorienne du jour avec une date Badí' abrégée." } }
+      }
+    },
+    "widget.mixedDate.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التاريخ المختلط" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gemischtes Datum" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed Date" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Fecha mixta" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "تاریخ ترکیبی" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Date mixte" } }
+      }
+    },
+    "widget.mixedMonth.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعرض الشهر الميلادي مع تواريخ بديع مختصرة والأيام المقدسة والأعياد." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt den gregorianischen Monat mit kurzen Badí'-Daten, Heiligen Tagen und Festen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the Gregorian month with compact Badí' dates, Holy Days and Feasts." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra el mes gregoriano con fechas Badí' abreviadas, Días Sagrados y Fiestas." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "ماه میلادی را با تاریخ‌های کوتاه بدیع، ایام مقدس و جشن‌ها نشان می‌دهد." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche le mois grégorien avec les dates Badí' abrégées, les Jours saints et les Fêtes." } }
+      }
+    },
+    "widget.mixedMonth.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الشهر المختلط" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Gemischter Monat" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed Month" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mes mixto" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "ماه ترکیبی" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mois mixte" } }
+      }
+    },
+    "widget.gregorianFourWeeks.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعرض الأسابيع الأربعة الميلادية القادمة مع الأيام المقدسة والأعياد وأحداثك." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die nächsten vier gregorianischen Wochen mit Heiligen Tagen, Festen und deinen Terminen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the next four Gregorian weeks with Holy Days, Feasts and your events." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra las próximas cuatro semanas gregorianas con Días Sagrados, Fiestas y tus eventos." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفتهٔ میلادی آینده را با ایام مقدس، جشن‌ها و رویدادهای شما نشان می‌دهد." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche les quatre prochaines semaines grégoriennes avec les Jours saints, les Fêtes et vos événements." } }
+      }
+    },
+    "widget.gregorianFourWeeks.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أربعة أسابيع ميلادية" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vier gregorianische Wochen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Gregorian Four Weeks" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cuatro semanas gregorianas" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفته میلادی" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quatre semaines grégoriennes" } }
+      }
+    },
+    "widget.badiFourWeeks.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعرض الأسابيع الأربعة بأرقام بديع مع الأيام المقدسة والأعياد وأحداثك." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Zeigt die nächsten vier Wochen mit Badí'-Tageszahlen, Heiligen Tagen, Festen und deinen Terminen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows the next four weeks with Badí' day numbers, Holy Days, Feasts and your events." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Muestra las próximas cuatro semanas con números Badí', Días Sagrados, Fiestas y tus eventos." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفتهٔ آینده را با شماره روزهای بدیع، ایام مقدس، جشن‌ها و رویدادهای شما نشان می‌دهد." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Affiche les quatre prochaines semaines avec les numéros Badí', les Jours saints, les Fêtes et vos événements." } }
+      }
+    },
+    "widget.badiFourWeeks.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أربعة أسابيع بديعة" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vier Badí'-Wochen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Badí' Four Weeks" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cuatro semanas Badí'" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "چهار هفته بدیع" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Quatre semaines Badí'" } }
+      }
+    },
+    "widget.fullMixedMonth.description" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الشهر الميلادي كاملاً مع تواريخ بديع مختصرة والأيام المقدسة والأعياد وأحداثك." } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Der ganze gregorianische Monat mit kurzen Badí'-Daten, Heiligen Tagen, Festen und deinen Terminen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The full Gregorian month with compact Badí' dates, Holy Days, Feasts and your events." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El mes gregoriano completo con fechas Badí' abreviadas, Días Sagrados, Fiestas y tus eventos." } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "ماه کامل میلادی با تاریخ‌های کوتاه بدیع، ایام مقدس، جشن‌ها و رویدادهای شما." } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Le mois grégorien entier avec les dates Badí' abrégées, les Jours saints, les Fêtes et vos événements." } }
+      }
+    },
+    "widget.fullMixedMonth.name" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الشهر المختلط الكامل" } },
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ganzer gemischter Monat" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Full Mixed Month" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mes mixto completo" } },
+        "fa" : { "stringUnit" : { "state" : "translated", "value" : "ماه کامل ترکیبی" } },
+        "fr" : { "stringUnit" : { "state" : "translated", "value" : "Mois mixte entier" } }
       }
     },
     "widget.openApp" : {

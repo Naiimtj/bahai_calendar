@@ -4,7 +4,7 @@ description: 'Use to analyze and decompose a task into an execution plan BEFORE 
 tools: [read, search]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # Planner

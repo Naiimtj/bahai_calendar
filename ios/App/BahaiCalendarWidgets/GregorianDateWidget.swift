@@ -14,14 +14,30 @@ struct GregorianDateWidget: Widget {
     }
 }
 
+struct MixedDateWidget: Widget {
+    private let kind = "MixedDateWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
+            GregorianDateWidgetView(entry: entry, usesCompactBadiDate: true)
+        }
+        .configurationDisplayName(Text("widget.mixedDate.name"))
+        .description(Text("widget.mixedDate.description"))
+        .supportedFamilies([.systemSmall])
+    }
+}
+
 private struct GregorianDateWidgetView: View {
     let entry: CalendarEntry
+    var usesCompactBadiDate = false
 
     var body: some View {
         WidgetShell(entry: entry) { data, day in
-            let bahaiEvent = day.events.first(where: { $0.isBahai })
+            let displayEvent = day.events.first
             let monthName = data.monthName(day.month)
-            let badiDate = "\(day.day) \(monthName) \(day.year)"
+            let badiDate = usesCompactBadiDate
+                ? WidgetFormat.compactBadiDate(monthName: monthName, day: day.day)
+                : "\(day.day) \(monthName) \(day.year)"
 
             VStack(spacing: 2) {
                 Text(verbatim: WidgetFormat.gregorian(entry.day, template: "LLLL y", locale: data.locale))
@@ -48,11 +64,19 @@ private struct GregorianDateWidgetView: View {
                 }
                 .frame(maxHeight: .infinity)
 
-                if let event = bahaiEvent {
-                    Text(verbatim: event.title)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(WidgetPalette.color(for: event))
-                        .lineLimit(1)
+                if let event = displayEvent {
+                    let hiddenEvents = (day.more ?? 0) + max(day.events.count - 1, 0)
+                    let title = hiddenEvents > 0 ? "\(event.title) +\(hiddenEvents)" : event.title
+                    HStack(spacing: 2) {
+                        if event.isReminder == true {
+                            Image(systemName: event.isCompleted == true ? "checkmark" : "square")
+                                .accessibilityLabel(Text(event.isCompleted == true ? "widget.reminder.completed" : "widget.reminder.pending"))
+                        }
+                        Text(verbatim: title)
+                            .lineLimit(1)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(WidgetPalette.color(for: event))
                 }
 
                 Text(verbatim: badiDate)

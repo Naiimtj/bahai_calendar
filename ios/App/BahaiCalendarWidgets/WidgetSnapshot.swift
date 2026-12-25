@@ -12,10 +12,16 @@ struct WidgetSnapshot: Decodable {
         /// "holyDay" | "ridvan" | "feast" | "personal"
         let kind: String
         let color: String?
+        let allDay: Bool?
         let isReminder: Bool?
         let isCompleted: Bool?
+        let lane: Int?
+        let spanId: String?
+        let continuesFromPreviousDay: Bool?
+        let continuesIntoNextDay: Bool?
 
         var isBahai: Bool { kind != "personal" }
+        var usesFilledBackground: Bool { kind != "personal" || allDay != false }
     }
 
     struct Day: Decodable {
@@ -151,7 +157,20 @@ extension CalendarData {
             let event: [WidgetSnapshot.Event]
             if day == 1 {
                 let title = months.indices.contains(month) ? months[month].name : ""
-                event = [WidgetSnapshot.Event(title: title, kind: "feast", color: nil, isReminder: nil, isCompleted: nil)]
+                event = [
+                    WidgetSnapshot.Event(
+                        title: title,
+                        kind: "feast",
+                        color: nil,
+                        allDay: nil,
+                        isReminder: nil,
+                        isCompleted: nil,
+                        lane: nil,
+                        spanId: nil,
+                        continuesFromPreviousDay: nil,
+                        continuesIntoNextDay: nil
+                    )
+                ]
             } else {
                 event = []
             }

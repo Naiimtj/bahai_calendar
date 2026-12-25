@@ -31,6 +31,8 @@ import {
   birthdayPersonName,
   clearCachedDeviceCalendar,
   clearCachedIcsSource,
+  getEventLastDay,
+  getEventVideoCall,
   loadCachedSyncedCalendars,
   loadCachedSyncedEvents,
   loadLocalEvents,
@@ -118,6 +120,133 @@ describe('Apple birthday titles', () => {
         age: 28,
       }),
     ).toBe('Alicia Medina Ortega (28) Cumpleaños');
+  });
+});
+
+describe('getEventVideoCall', () => {
+  it.each([
+    [
+      'detects regional Zoom URL from url field',
+      { url: 'https://eu01web.zoom.us/j/123456789?pwd=abc' },
+      { url: 'https://eu01web.zoom.us/j/123456789?pwd=abc', provider: 'zoom' },
+    ],
+    [
+      'detects Google Meet from location',
+      { location: 'https://meet.google.com/abc-defg-hij' },
+      { url: 'https://meet.google.com/abc-defg-hij', provider: 'googleMeet' },
+    ],
+    [
+      'detects Teams link inside notes and trims trailing punctuation',
+      {
+        notes:
+          'Please join at https://teams.microsoft.com/l/meetup-join/19%3Ameeting-id.,',
+      },
+      {
+        url: 'https://teams.microsoft.com/l/meetup-join/19%3Ameeting-id',
+        provider: 'teams',
+      },
+    ],
+    [
+      'detects Webex links',
+      { description: 'Dial in via https://company.webex.com/meet/demo-host' },
+      { url: 'https://company.webex.com/meet/demo-host', provider: 'webex' },
+    ],
+    [
+      'detects FaceTime join links',
+      { raw: { notes: 'Join: https://facetime.apple.com/join/abc-def' } },
+      { url: 'https://facetime.apple.com/join/abc-def', provider: 'faceTime' },
+    ],
+  ])('%s', (_label, event, expected) => {
+    expect(getEventVideoCall(event)).toEqual(expected);
+  });
+
+  it('prioritizes location over url and notes, then raw location, then url, then notes', () => {
+    const eventLocationWins = {
+      location: 'https://meet.google.com/abc-defg-hij',
+      url: 'https://us02web.zoom.us/j/111222333',
+      notes: 'https://teams.microsoft.com/l/meetup-join/19%3Aignored',
+    };
+    expect(getEventVideoCall(eventLocationWins)).toEqual({
+      url: 'https://meet.google.com/abc-defg-hij',
+      provider: 'googleMeet',
+    });
+
+    const rawLocationWins = {
+      url: 'https://us02web.zoom.us/j/111222333',
+      notes: 'https://teams.microsoft.com/l/meetup-join/19%3Aignored',
+      raw: { location: 'https://teams.microsoft.com/l/meetup-join/19%3Araw' },
+    };
+    expect(getEventVideoCall(rawLocationWins)).toEqual({
+      url: 'https://teams.microsoft.com/l/meetup-join/19%3Araw',
+      provider: 'teams',
+    });
+
+    const urlWinsOverNotes = {
+      url: 'https://us02web.zoom.us/j/111222333',
+      notes: 'https://meet.google.com/abc-defg-hij',
+      raw: { notes: 'https://teams.microsoft.com/l/meetup-join/19%3Aignored' },
+    };
+    expect(getEventVideoCall(urlWinsOverNotes)).toEqual({
+      url: 'https://us02web.zoom.us/j/111222333',
+      provider: 'zoom',
+    });
+
+    const notesFallback = {
+      notes: 'Agenda. Link: https://meet.google.com/abc-defg-hij.',
+      raw: { description: 'backup https://us02web.zoom.us/j/444555666' },
+    };
+    expect(getEventVideoCall(notesFallback)).toEqual({
+      url: 'https://meet.google.com/abc-defg-hij',
+      provider: 'googleMeet',
+    });
+  });
+
+  it.each([
+    ['missing event', undefined],
+    ['non-object event', 'https://meet.google.com/abc-defg-hij'],
+    [
+      'non-string location/url/notes values',
+      { location: 10, url: 42, notes: [] },
+    ],
+    ['javascript scheme', { url: 'javascript:alert(1)' }],
+    [
+      'credentialed URL',
+      { url: 'https://user:pass@meet.google.com/abc-defg-hij' },
+    ],
+    [
+      'spoofed Zoom hostname',
+      { url: 'https://zoom.us.evil.example/j/123456789' },
+    ],
+    [
+      'spoofed Google Meet hostname',
+      { url: 'https://meet.google.com.evil/x-y-z' },
+    ],
+    [
+      'provider homepage without meeting path',
+      { url: 'https://teams.microsoft.com/' },
+    ],
+  ])('returns null for %s', (_label, event) => {
+    expect(getEventVideoCall(event)).toBeNull();
+  });
+
+  it('does not mutate the original event object', () => {
+    const event = {
+      location: 'Office',
+      notes: 'Join https://meet.google.com/abc-defg-hij!',
+      raw: {
+        location: 'Office',
+        notes: 'Join https://meet.google.com/abc-defg-hij!',
+      },
+    };
+    const before = JSON.parse(JSON.stringify(event));
+
+    const result = getEventVideoCall(event);
+
+    expect(result).toEqual({
+      url: 'https://meet.google.com/abc-defg-hij',
+      provider: 'googleMeet',
+    });
+    expect(event).toEqual(before);
   });
 });
 
@@ -522,5 +651,54 @@ describe('addLocalEvent', () => {
     expect(stored.locationCoords).toBeNull();
     expect(persisted).toHaveLength(1);
     expect(persisted[0].locationCoords).toBeNull();
+  });
+});
+
+describe('getEventLastDay', () => {
+  it('keeps local and device all-day end as inclusive but treats ICS end as exclusive', () => {
+    const start = new Date(2026, 10, 16, 0, 0);
+    const localEnd = new Date(2026, 10, 22, 0, 0);
+    const icsEnd = new Date(2026, 10, 23, 0, 0);
+
+    expect(
+      getEventLastDay({
+        sourceType: 'local',
+        allDay: true,
+        start,
+        end: localEnd,
+      }).getTime(),
+    ).toBe(new Date(2026, 10, 22, 0, 0).getTime());
+
+    expect(
+      getEventLastDay({
+        sourceType: 'device',
+        allDay: true,
+        start,
+        end: localEnd,
+      }).getTime(),
+    ).toBe(new Date(2026, 10, 22, 0, 0).getTime());
+
+    expect(
+      getEventLastDay({
+        sourceType: 'ics',
+        allDay: true,
+        start,
+        end: icsEnd,
+      }).getTime(),
+    ).toBe(new Date(2026, 10, 22, 0, 0).getTime());
+  });
+
+  it('moves timed midnight end back to the previous occupied day', () => {
+    const start = new Date(2026, 10, 16, 21, 0);
+    const nextMidnight = new Date(2026, 10, 17, 0, 0);
+
+    expect(
+      getEventLastDay({
+        sourceType: 'local',
+        allDay: false,
+        start,
+        end: nextMidnight,
+      }).getTime(),
+    ).toBe(new Date(2026, 10, 16, 0, 0).getTime());
   });
 });

@@ -4,7 +4,7 @@ tools: [read, edit, execute]
 description: Display model usage statistics, details, or interactive chart from model_usage.md
 name: modelUsage
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 # /modelUsage - Model Usage Analysis

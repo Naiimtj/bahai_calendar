@@ -57,6 +57,16 @@ export function isWorkSuspendedHolyDay({ event_type }) {
   return WORK_SUSPENDED_EVENT_TYPES.includes(event_type);
 }
 
+export function isDateInRidvanPeriod(date, events) {
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return events.some((event) => {
+    if (event.badi_month !== 2 || event.badi_day !== 13) return false;
+    const end = new Date(event.gregDate);
+    end.setDate(end.getDate() + 11);
+    return target >= event.gregDate && target <= end;
+  });
+}
+
 // ---------------------------------------------------------------------------
 //  Pre-computed Naw-Rúz (Western calendar) dates – Badí years 172–222
 //  Source: verified against official Bahá'í calendar
@@ -307,10 +317,10 @@ function sunsetUtcHour(date, lat = TEHRAN_LAT, lon = TEHRAN_LON) {
 
   const latRad = radians(lat);
   const zenith = radians(90.8333);
-  let cosHa =
+  const cosHa =
     (Math.cos(zenith) - Math.sin(latRad) * Math.sin(decl)) /
     (Math.cos(latRad) * Math.cos(decl));
-  cosHa = Math.max(-1.0, Math.min(1.0, cosHa)); // clamp for safety
+  if (cosHa < -1 || cosHa > 1) return null;
   const ha = degrees(Math.acos(cosHa));
 
   const sunsetMin = 720.0 + ha * 4 - eqtime - lon * 4;
@@ -320,11 +330,14 @@ function sunsetUtcHour(date, lat = TEHRAN_LAT, lon = TEHRAN_LON) {
 /**
  * Approximate sunset instant (NOAA, ±2 min) for the local calendar day
  * `year-month-day` (month 1–12) at `lat`/`lon`.
- * @returns {number} epoch milliseconds
+ * @returns {number|null} epoch milliseconds, or null without a sunset
  */
 export function sunsetTimestamp(year, month, day, lat, lon) {
   const date = utcDate(year, month, day);
-  return date.getTime() + Math.round(sunsetUtcHour(date, lat, lon) * 3600000);
+  const sunsetUtcH = sunsetUtcHour(date, lat, lon);
+  return sunsetUtcH === null
+    ? null
+    : date.getTime() + Math.round(sunsetUtcH * 3600000);
 }
 
 /**
@@ -336,7 +349,9 @@ function computeNawRuz(gregYear) {
   const jde = marchEquinoxJde(gregYear);
   const { date: eqDate, hour: eqUtcH } = jdeToUtc(jde);
   const sunsetUtcH = sunsetUtcHour(eqDate);
-  return eqUtcH < sunsetUtcH ? eqDate : addDays(eqDate, 1);
+  return sunsetUtcH !== null && eqUtcH < sunsetUtcH
+    ? eqDate
+    : addDays(eqDate, 1);
 }
 
 // ---------------------------------------------------------------------------

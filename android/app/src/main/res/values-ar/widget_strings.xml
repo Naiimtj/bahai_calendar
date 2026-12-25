@@ -2,9 +2,17 @@
 <resources>
     <string name="widget_badi_date">التاريخ البديع</string>
     <string name="widget_gregorian_date">التاريخ الميلادي</string>
+    <string name="widget_mixed_date">التاريخ المختلط</string>
     <string name="widget_badi_month">الشهر البديع</string>
     <string name="widget_gregorian_month">الشهر الميلادي</string>
-    <string name="widget_four_weeks">أربعة أسابيع</string>
+    <string name="widget_mixed_month">الشهر المختلط</string>
+    <string name="widget_gregorian_four_weeks">أربعة أسابيع ميلادية</string>
+    <string name="widget_badi_four_weeks">أربعة أسابيع بديعة</string>
+    <string name="widget_four_weeks">أربعة أسابيع مختلطة</string>
     <string name="widget_full_gregorian_month">الشهر الميلادي الكامل</string>
     <string name="widget_full_badi_month">الشهر البديع الكامل</string>
+    <string name="widget_full_mixed_month">الشهر المختلط الكامل</string>
+    <string name="widget_date_description">تاريخ اليوم مع الأحداث والتذكيرات.</string>
+    <string name="widget_month_description">تقويم صغير مع الأيام المقدسة والأعياد.</string>
+    <string name="widget_calendar_description">تقويم كبير مع الأحداث والتذكيرات والأيام المقدسة والأعياد.</string>
 </resources>

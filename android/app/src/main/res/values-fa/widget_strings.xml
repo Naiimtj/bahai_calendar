@@ -2,9 +2,17 @@
 <resources>
     <string name="widget_badi_date">تاریخ بدیع</string>
     <string name="widget_gregorian_date">تاریخ میلادی</string>
+    <string name="widget_mixed_date">تاریخ ترکیبی</string>
     <string name="widget_badi_month">ماه بدیع</string>
     <string name="widget_gregorian_month">ماه میلادی</string>
-    <string name="widget_four_weeks">چهار هفته</string>
+    <string name="widget_mixed_month">ماه ترکیبی</string>
+    <string name="widget_gregorian_four_weeks">چهار هفته میلادی</string>
+    <string name="widget_badi_four_weeks">چهار هفته بدیع</string>
+    <string name="widget_four_weeks">چهار هفته ترکیبی</string>
     <string name="widget_full_gregorian_month">ماه کامل میلادی</string>
     <string name="widget_full_badi_month">ماه کامل بدیع</string>
+    <string name="widget_full_mixed_month">ماه کامل ترکیبی</string>
+    <string name="widget_date_description">تاریخ امروز همراه با رویدادها و یادآوری‌ها.</string>
+    <string name="widget_month_description">تقویم فشرده با ایام مقدس و جشن‌ها.</string>
+    <string name="widget_calendar_description">تقویم بزرگ با رویدادها، یادآوری‌ها، ایام مقدس و جشن‌ها.</string>
 </resources>

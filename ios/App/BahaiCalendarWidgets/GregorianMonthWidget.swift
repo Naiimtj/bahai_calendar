@@ -6,7 +6,7 @@ struct GregorianMonthWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
-            GregorianMonthWidgetView(entry: entry)
+            GregorianPrimaryMonthWidgetView(entry: entry, showsBadiDates: false)
         }
         .configurationDisplayName(Text("widget.gregorianMonth.name"))
         .description(Text("widget.gregorianMonth.description"))
@@ -15,8 +15,23 @@ struct GregorianMonthWidget: Widget {
     }
 }
 
-private struct GregorianMonthWidgetView: View {
+struct MixedMonthWidget: Widget {
+    private let kind = "MixedMonthWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: CalendarTimelineProvider()) { entry in
+            GregorianPrimaryMonthWidgetView(entry: entry, showsBadiDates: true)
+        }
+        .configurationDisplayName(Text("widget.mixedMonth.name"))
+        .description(Text("widget.mixedMonth.description"))
+        .supportedFamilies([.systemSmall])
+        .contentMarginsDisabled()
+    }
+}
+
+private struct GregorianPrimaryMonthWidgetView: View {
     let entry: CalendarEntry
+    let showsBadiDates: Bool
 
     var body: some View {
         WidgetShell(entry: entry) { data, _ in
@@ -45,11 +60,19 @@ private struct GregorianMonthWidgetView: View {
                     let number = index - leading + 1
                     let inRange = (1...daysInMonth).contains(number)
                     let date = calendar.date(byAdding: .day, value: number - 1, to: monthStart) ?? monthStart
+                    let day = inRange ? data.day(for: date) : nil
                     MonthDayCell(
                         number: inRange ? number : nil,
-                        starColor: inRange ? WidgetPalette.starColor(for: data.day(for: date)) : nil,
+                        starColor: WidgetPalette.starColor(for: day),
                         isToday: inRange && number == today,
-                        diameter: diameter
+                        diameter: diameter,
+                        isWeekend: inRange && WidgetPalette.isWeekend(date),
+                        secondaryText: showsBadiDates ? day.map {
+                            WidgetFormat.compactBadiDate(
+                                monthName: data.monthName($0.month),
+                                day: $0.day
+                            )
+                        } : nil
                     )
                 }
             }

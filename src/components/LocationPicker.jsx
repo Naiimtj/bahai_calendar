@@ -122,6 +122,7 @@ export default function LocationPicker({
             size="xs"
             className="fill-primary-dark dark:fill-primary md:dark:hover:fill-primary-light md:hover:fill-primary "
             onClick={onClear}
+            aria-label={t('addEvent.clearLocation')}
           />
         </div>
       ) : !showSearch && !loadingGPS ? (

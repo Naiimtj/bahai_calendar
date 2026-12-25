@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSettings } from '../context/SettingsContext';
 import { useBadiYear } from '../context/BadiYearContext';
 import { usePersonalEvents } from '../context/PersonalEventsContext';
+import { useCalendarSunTimes } from '../hooks/useFastingSunTimes';
 import CalendarHeader from './CalendarHeader';
 import CalendarBottomBar from './CalendarBottomBar';
 import BadiYearView from './BadiYearView';
@@ -15,6 +16,7 @@ import {
   getMonthName,
   getWeekdayName,
   formatSecondaryDate,
+  getAgendaDates,
 } from '../lib/badiDate';
 import BaseSpinner from './base/BaseSpinner';
 import { BaseIcon } from './base';
@@ -99,13 +101,95 @@ function buildMonthWeeks(cells) {
   return rows;
 }
 
+function buildAgendaData(
+  anchorDate,
+  weekStart,
+  dayCount,
+  today,
+  { gregorianToBadi, getHolyDayForDate, isRidvanPeriod },
+) {
+  const dates = getAgendaDates(anchorDate, weekStart, dayCount);
+  const cells = dates.map((gregDate) => {
+    const badi = gregorianToBadi(gregDate);
+    const holyDay = getHolyDayForDate(gregDate);
+    const ridvan = isRidvanPeriod(gregDate);
+    const isToday =
+      gregDate.getDate() === today.getDate() &&
+      gregDate.getMonth() === today.getMonth() &&
+      gregDate.getFullYear() === today.getFullYear();
+    return {
+      day: badi?.day ?? gregDate.getDate(),
+      month: badi?.month,
+      badi,
+      gregDate,
+      holyDay,
+      ridvan,
+      isToday,
+    };
+  });
+  const startDate = dates[0];
+  const endDate = dates[dates.length - 1];
+  return {
+    weekNum: getWeekNumber(startDate),
+    startDate,
+    endDate,
+    cells,
+  };
+}
+
+function formatBadiDateRange(startBadi, endBadi, lang) {
+  if (!startBadi || !endBadi) return '';
+  const startMonth = getMonthName(startBadi.month, lang, true);
+  const endMonth = getMonthName(endBadi.month, lang, true);
+
+  if (
+    startBadi.year === endBadi.year &&
+    startBadi.month === endBadi.month &&
+    startBadi.day === endBadi.day
+  ) {
+    return `${startBadi.day} ${startMonth}`;
+  }
+
+  if (startBadi.year === endBadi.year && startBadi.month === endBadi.month) {
+    return `${startBadi.day} - ${endBadi.day} ${startMonth}`;
+  }
+
+  return `${startBadi.day} ${startMonth} - ${endBadi.day} ${endMonth}`;
+}
+
+function formatBadiMonthRange(startBadi, endBadi, lang) {
+  if (!startBadi || !endBadi) return '';
+  const startMonth = getMonthName(startBadi.month, lang, true);
+  const endMonth = getMonthName(endBadi.month, lang, true);
+
+  if (startBadi.year === endBadi.year && startBadi.month === endBadi.month) {
+    return startMonth;
+  }
+
+  return `${startMonth} - ${endMonth}`;
+}
+
+function formatBadiYearRange(startBadi, endBadi) {
+  if (!startBadi || !endBadi) return '';
+  if (startBadi.year === endBadi.year) {
+    return `${startBadi.year} B.E.`;
+  }
+  return `${startBadi.year} - ${endBadi.year} B.E.`;
+}
+
 export default function BadiCalendar({
   onMenuClick,
   selectedDate,
   onSelectDate,
 }) {
   const { t } = useTranslation();
-  const { settings, lang, effectiveToday } = useSettings();
+  const {
+    settings,
+    lang,
+    effectiveToday,
+    calendarPeriod: period,
+    agendaDayCount,
+  } = useSettings();
   const {
     gregorianToBadi,
     badiToGregorian,
@@ -125,6 +209,8 @@ export default function BadiCalendar({
 
   const [userYear, setUserYear] = useState(null);
   const [userMonthIdx, setUserMonthIdx] = useState(null);
+  const [weekAnchorDate, setWeekAnchorDate] = useState(selectedDate || today);
+  const [weekDateSelected, setWeekDateSelected] = useState(false);
   const viewYear = userYear ?? todayBadi?.year ?? 183;
   const viewMonthIdx =
     userMonthIdx ?? (todayBadi ? MONTH_ORDER.indexOf(todayBadi.month) : 0);
@@ -164,8 +250,29 @@ export default function BadiCalendar({
   const goToday = () => {
     setUserYear(null);
     setUserMonthIdx(null);
+    setWeekAnchorDate(today);
+    setWeekDateSelected(false);
     onSelectDate(today);
   };
+
+  useEffect(() => {
+    if (!selectedDate) return;
+    setWeekAnchorDate(selectedDate);
+  }, [selectedDate]);
+
+  useEffect(() => {
+    if (period === 'month' || selectedDate || weekDateSelected) return;
+    const browsedDate = badiToGregorian(viewYear, viewMonth, 1) || today;
+    setWeekAnchorDate(browsedDate);
+  }, [
+    period,
+    selectedDate,
+    weekDateSelected,
+    viewYear,
+    viewMonth,
+    badiToGregorian,
+    today,
+  ]);
 
   const apiFns = useMemo(
     () => ({
@@ -184,6 +291,30 @@ export default function BadiCalendar({
   );
 
   const weeks = useMemo(() => buildMonthWeeks(cells), [cells]);
+
+  const agendaData = useMemo(
+    () =>
+      buildAgendaData(
+        weekAnchorDate || selectedDate || today,
+        settings.weekStart,
+        agendaDayCount || 7,
+        today,
+        { gregorianToBadi, getHolyDayForDate, isRidvanPeriod },
+      ),
+    [
+      weekAnchorDate,
+      selectedDate,
+      settings.weekStart,
+      agendaDayCount,
+      today,
+      gregorianToBadi,
+      getHolyDayForDate,
+      isRidvanPeriod,
+    ],
+  );
+
+  const isAgenda = period !== 'month';
+  const agendaStep = agendaDayCount || 7;
 
   const firstGreg = cells[0]?.gregDate;
   const lastGreg = cells[cells.length - 1]?.gregDate;
@@ -270,6 +401,25 @@ export default function BadiCalendar({
     : 'grid-cols-7';
 
   const monthLabel = getMonthName(viewMonth, lang, true);
+  const agendaStartBadi = agendaData.cells[0]?.badi;
+  const agendaEndBadi = agendaData.cells[agendaData.cells.length - 1]?.badi;
+  const headerYearLabel = isAgenda
+    ? formatBadiYearRange(agendaStartBadi, agendaEndBadi)
+    : `${viewYear} B.E.`;
+  const headerMonthLabel = isAgenda
+    ? agendaStep === 7
+      ? formatBadiMonthRange(agendaStartBadi, agendaEndBadi, lang)
+      : formatBadiDateRange(agendaStartBadi, agendaEndBadi, lang)
+    : monthLabel;
+  const headerCenterLabel = isAgenda
+    ? formatBadiYearRange(agendaStartBadi, agendaEndBadi)
+    : gregRange;
+  const { selectedSunTimes } = useCalendarSunTimes({
+    startDate: isAgenda ? agendaData.startDate : firstGreg,
+    endDate: isAgenda ? agendaData.endDate : lastGreg,
+    selectedDate,
+    enabled: settings.showSunTimes !== false && !showYear && loading === false,
+  });
 
   if (loading)
     return (
@@ -312,9 +462,39 @@ export default function BadiCalendar({
   }
 
   const handleSelectDate = (date) => {
+    setWeekDateSelected(true);
+    if (isAgenda) setWeekAnchorDate(date);
     onSelectDate((prev) =>
       prev?.getTime() === date.getTime() && density !== 'lista' ? null : date,
     );
+  };
+
+  const handlePrev = () => {
+    if (!isAgenda) {
+      prevMonth();
+      return;
+    }
+    setWeekDateSelected(false);
+    setWeekAnchorDate((prev) => {
+      const base = prev || selectedDate || today;
+      const next = new Date(base);
+      next.setDate(next.getDate() - agendaStep);
+      return next;
+    });
+  };
+
+  const handleNext = () => {
+    if (!isAgenda) {
+      nextMonth();
+      return;
+    }
+    setWeekDateSelected(false);
+    setWeekAnchorDate((prev) => {
+      const base = prev || selectedDate || today;
+      const next = new Date(base);
+      next.setDate(next.getDate() + agendaStep);
+      return next;
+    });
   };
 
   const renderWeeks = (monthWeeks) =>
@@ -342,13 +522,12 @@ export default function BadiCalendar({
           const starIconColor = cell.isToday
             ? starIconColorHolyday + ' z-10'
             : starIconColorHolyday + ' opacity-50';
-          const baseBackgroundColor = cell.isToday
-            ? ' bg-red-500 text-white'
-            : '';
+          const hasStar = cell.holyDay || cell.ridvan || isMonthStart;
+          const todayBackground = cell.isToday ? ' bg-red-500 text-white' : '';
           const backgroundColor =
-            cell.isToday && isMonthStart
-              ? ' border border-red-500 text-white'
-              : baseBackgroundColor;
+            cell.isToday && hasStar
+              ? ' text-white after:absolute after:-inset-2 after:m-auto after:h-[33px] after:w-[33px] after:rounded-full after:border after:border-red-500'
+              : todayBackground;
           return (
             <button
               key={ci}
@@ -445,22 +624,51 @@ export default function BadiCalendar({
     );
   };
 
+  const renderAgenda = (offset) => {
+    const shiftedAnchor = new Date(agendaData.startDate);
+    shiftedAnchor.setDate(shiftedAnchor.getDate() + offset * agendaStep);
+    const pageData =
+      offset === 0
+        ? agendaData
+        : buildAgendaData(
+            shiftedAnchor,
+            settings.weekStart,
+            agendaDayCount || 7,
+            today,
+            { gregorianToBadi, getHolyDayForDate, isRidvanPeriod },
+          );
+
+    return (
+      <WeekEventLanes
+        view="agenda"
+        showBadiDate
+        weekdayLabelMode="badi"
+        cells={pageData.cells}
+        getCellEvents={getCellEvents}
+        getCellDate={(cell) => cell.gregDate}
+        onColumnClick={(cell) => handleSelectDate(cell.gregDate)}
+      />
+    );
+  };
+
   return (
     <div className="relative flex flex-col h-full">
       <CalendarHeader
-        yearLabel={`${viewYear} B.E.`}
-        monthName={monthLabel}
-        centerLabel={gregRange}
+        yearLabel={headerYearLabel}
+        monthName={headerMonthLabel}
+        centerLabel={headerCenterLabel}
         onYearClick={() => setShowYear(true)}
-        onPrev={prevMonth}
-        onNext={nextMonth}
+        onPrev={handlePrev}
+        onNext={handleNext}
         showSearch={showSearch}
         onToggleSearch={() => setShowSearch((v) => !v)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onMenuClick={onMenuClick}
         selectedDate={selectedDate}
+        sunTimes={isAgenda ? selectedSunTimes : null}
         onSelectDate={(date) => {
+          setWeekAnchorDate(date);
           const badi = gregorianToBadi(date);
           if (badi) {
             setUserYear(badi.year);
@@ -470,33 +678,49 @@ export default function BadiCalendar({
         }}
       />
 
-      <div className={`grid ${gridCols} px-2 pt-1`}>
-        {showWeekNums && <div />}
-        {headers.map((h, i) => (
-          <div
-            key={i}
-            className="py-2 text-center md:text-[10px] text-[7px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400"
-          >
-            {h}
-          </div>
-        ))}
-      </div>
+      {!isAgenda && (
+        <div className={`grid ${gridCols} px-2 pt-1`}>
+          {showWeekNums && <div />}
+          {headers.map((h, i) => (
+            <div
+              key={i}
+              className="py-2 text-center md:text-[10px] text-[7px] font-semibold uppercase tracking-[0.16em] text-slate-500 dark:text-slate-400"
+            >
+              {h}
+            </div>
+          ))}
+        </div>
+      )}
 
-      <div className="flex-1 px-1 pb-1 md:pb-20">
+      <div className="flex-1 md:pb-20">
         {/* Month pager with interactive horizontal drag */}
-        <MonthPager
-          pageKey={`${viewYear}-${viewMonthIdx}`}
-          renderMonth={renderMonth}
-          onPrev={prevMonth}
-          onNext={nextMonth}
-        />
+        {isAgenda ? (
+          <MonthPager
+            pageKey={agendaData.startDate.toISOString()}
+            renderMonth={renderAgenda}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            mobileOnly
+          />
+        ) : (
+          <MonthPager
+            pageKey={`${viewYear}-${viewMonthIdx}`}
+            renderMonth={renderMonth}
+            onPrev={prevMonth}
+            onNext={nextMonth}
+          />
+        )}
         {/* Selected day details */}
-        {selectedDate &&
+        {!isAgenda &&
+          selectedDate &&
           selectedBadi &&
           (density === 'lista' || selectedEvents.length >= 0) && (
             <SelectedDayEvents
               events={selectedEvents}
-              density={density}
+              selectedDate={selectedDate}
+              badiDate={selectedBadi}
+              calendarMode="badi"
+              sunTimes={selectedSunTimes}
               className="mt-4"
             />
           )}

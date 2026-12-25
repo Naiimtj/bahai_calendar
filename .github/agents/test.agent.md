@@ -3,7 +3,7 @@ description: 'Use when creating, editing, or reviewing Vitest tests under src/**
 tools: [read, edit, search, execute]
 user-invocable: true
 # Generated from .github/MODELS.md by .github/scripts/sync-agent-models.sh. Do not edit.
-model: ["GPT-5.3-Codex", "GPT-5.6 Luna"]
+model: ['MAI Code 2', 'GPT-5.6 Luna']
 ---
 
 You are a **testing specialist** for Vitest 4 tests in this JavaScript/React project. Tests use the node environment and live beside source under `src/**/*.test.js`.
